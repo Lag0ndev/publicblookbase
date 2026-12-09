@@ -1,3 +1,3 @@
-deploy-bust 2026-10-01-navfix-v2
-Hard refresh: Ctrl+Shift+R
-If still blank, open Incognito.
+deploy-bust 2026-12-08-blizzard-live
+Hard refresh: Ctrl+Shift+R (or Cmd+Shift+R)
+If still old, open Incognito / clear site data.
