@@ -1,15 +1,17 @@
 /**
  * Winter 2026 — home content + pack data only
  * Does NOT restyle sidebar or global chrome.
+ * Pack modals: list every blook; gray if not currently obtainable.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v4) return;
-  window.__bbWinter2026v4 = 1;
+  if (window.__bbWinter2026v5) return;
+  window.__bbWinter2026v5 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
   var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
 
+  // Currently obtainable from Blizzard Pack (Dec 2026)
   var BLIZZARD_ACTIVE = [
     { name: 'Snow Globe', chance: 14.5, rarity: 'Uncommon' },
     { name: 'Holiday Gift', chance: 14.5, rarity: 'Uncommon' },
@@ -25,31 +27,63 @@
     { name: 'Ice Elf', chance: 0.05, rarity: 'Chroma' }
   ];
 
+  // Past Blizzard blooks — still listed, not currently obtainable
   var BLIZZARD_RETIRED = [
     { name: 'Peppermint Bark', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Chilly Chameleon', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Cozy Baby Penguin', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Holiday Elf', chance: null, rarity: 'Chroma', retired: true },
-    { name: 'Red Sweater Snowman', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Blue Sweater Snowman', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Red Sweater Snowman', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Elf Sweater Snowman', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Frost Wreath', chance: null, rarity: 'Chroma', retired: true },
-    { name: 'Tropical Globe', chance: null, rarity: 'Chroma', retired: true }
+    { name: 'Tropical Globe', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'London Snow Globe', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Japan Snow Globe', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Egypt Snow Globe', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Paris Snow Globe', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'New York Snow Globe', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Santa Claws', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Cookies Combo', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Chilly Flamingo', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Snowy Bush Monster', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Nutcracker Koala', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Hamsta Claus', chance: null, rarity: 'Mystical', retired: true }
   ];
 
-  var AUTUMN_2026 = [
-    { name: 'Black Bear', chance: 15.6, rarity: 'Uncommon' },
-    { name: 'Pumpkin Pie', chance: 15.6, rarity: 'Uncommon' },
-    { name: 'Chipmunk', chance: 15.6, rarity: 'Uncommon' },
-    { name: 'Cornucopia', chance: 15.6, rarity: 'Uncommon' },
-    { name: 'Scarecrow', chance: 15.6, rarity: 'Uncommon' },
-    { name: 'Autumn Cat', chance: 6.0, rarity: 'Rare' },
-    { name: 'Pumpkin Puppy', chance: 6.0, rarity: 'Rare' },
-    { name: 'Red Squirrel', chance: 6.0, rarity: 'Rare' },
-    { name: 'Autumn Crow', chance: 2.95, rarity: 'Epic' },
-    { name: 'Turkey', chance: 1.0, rarity: 'Legendary' },
-    { name: 'Pumpkin Spice Latte', chance: 0.05, rarity: 'Chroma' },
-    { name: 'Goldfinch', chance: null, rarity: 'Chroma', retired: true }
+  // Spooky not in market — show all, all grayed
+  var SPOOKY_ALL = [
+    { name: 'Pumpkin', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Swamp Monster', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Frankenstein', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Vampire', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Zombie', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Mummy', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Caramel Apple', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Candy Corn', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Crow', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Vampire Bat', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Werewolf', chance: null, rarity: 'Epic', retired: true },
+    { name: 'Goo Monster', chance: null, rarity: 'Epic', retired: true },
+    { name: 'Ghost', chance: null, rarity: 'Legendary', retired: true },
+    { name: 'Spooky Moth', chance: null, rarity: 'Chroma', retired: true }
+  ];
+
+  // Autumn not in market — show all, all grayed
+  var AUTUMN_ALL = [
+    { name: 'Black Bear', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Pumpkin Pie', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Chipmunk', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Cornucopia', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Scarecrow', chance: null, rarity: 'Uncommon', retired: true },
+    { name: 'Autumn Cat', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Pumpkin Puppy', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Red Squirrel', chance: null, rarity: 'Rare', retired: true },
+    { name: 'Autumn Crow', chance: null, rarity: 'Epic', retired: true },
+    { name: 'Turkey', chance: null, rarity: 'Legendary', retired: true },
+    { name: 'Pumpkin Spice Latte', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Goldfinch', chance: null, rarity: 'Chroma', retired: true },
+    { name: 'Golden Pumpkin Pie', chance: null, rarity: 'Chroma', retired: true }
   ];
 
   function injectCss() {
@@ -79,7 +113,6 @@
       '  #view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}',
       '}',
 
-      /* Blizzard pack card layout */
       '#view-home .bb-home-tall .bb-pack-3d-wrap{',
       '  perspective:900px;',
       '  width:100%;',
@@ -106,11 +139,7 @@
       '  transition:transform 0.05s linear, filter 0.05s linear;',
       '}',
       '#view-home .bb-home-tall h3{margin-bottom:4px;}',
-      '#view-home .bb-home-tall p{',
-      '  font-size:13px;',
-      '  line-height:1.4;',
-      '  margin:0 0 10px;',
-      '}',
+      '#view-home .bb-home-tall p{font-size:13px;line-height:1.4;margin:0 0 10px;}',
       '@media (max-width:700px){',
       '  #view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}',
       '  #view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}',
@@ -124,7 +153,7 @@
       '  opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);',
       '}',
       '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{',
-      '  content:"Retired";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);',
+      '  content:"Not available";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);',
       '  font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;',
       '  background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;',
       '  pointer-events:none;',
@@ -139,12 +168,19 @@
       if (!p || !p.name) return;
       if (p.name === 'Blizzard' || p.name === 'Blizzard Pack') {
         p.blooks = BLIZZARD_ACTIVE.concat(BLIZZARD_RETIRED);
-        p.about = p.about || 'Seasonal winter pack for Blooket Holidays. Ice Elf is the current Chroma (0.05%). Retired chromas are grayed out — not obtainable from the pack right now.';
+        p.status = 'live';
+        p.about = 'Blooket Holidays Blizzard Pack. 12 obtainable now (Ice Elf Chroma 0.05%). Past chromas stay listed but grayed — not in the current pool.';
         p.year = p.year || '2026';
       }
+      if (p.name === 'Spooky' || p.name === 'Spooky Pack') {
+        p.blooks = SPOOKY_ALL.slice();
+        p.status = 'ended';
+        p.about = 'Halloween Spooky Pack — not currently in the Market. All blooks shown grayed (not obtainable right now).';
+      }
       if (p.name === 'Autumn' || p.name === 'Autumn Pack') {
-        p.blooks = AUTUMN_2026.slice();
-        p.about = p.about || 'Seasonal Autumn pack (2026). Pumpkin Spice Latte is the Chroma. Goldfinch is retired.';
+        p.blooks = AUTUMN_ALL.slice();
+        p.status = 'ended';
+        p.about = 'Seasonal Autumn pack — not currently in the Market. All blooks shown grayed (not obtainable right now).';
         p.year = p.year || '2026';
       }
     });
@@ -152,8 +188,15 @@
   }
 
   function markRetiredInModal() {
-    var grid = document.querySelector('#pack-modal-body .pack-blooks-grid');
+    var body = document.getElementById('pack-modal-body');
+    if (!body) return;
+    var grid = body.querySelector('.pack-blooks-grid');
     if (!grid) return;
+
+    var titleEl = body.querySelector('.bb-shop-title');
+    var packTitle = titleEl ? (titleEl.textContent || '') : '';
+    var packOffMarket = /Spooky|Autumn/i.test(packTitle);
+
     grid.querySelectorAll('.pack-blook').forEach(function (el) {
       var title = el.getAttribute('title') || '';
       var chanceEl = el.querySelector('.chance');
@@ -161,11 +204,16 @@
       var oc = el.getAttribute('onclick') || '';
       var isEvent = /Event/i.test(title) || /Event/i.test(chanceText);
       var nullChance = /,\s*null\s*,/.test(oc);
-      if (isEvent || nullChance) {
+      if (isEvent || nullChance || packOffMarket) {
         el.classList.add('is-retired');
         el.classList.add('is-unobtainable');
-        if (chanceEl && !/Retired|—|N\/A|Event/i.test(chanceEl.textContent || '')) {
-          chanceEl.textContent = 'Retired';
+        if (chanceEl && !/Not available|Retired|—|N\/A|Event/i.test(chanceEl.textContent || '')) {
+          // keep historic % if present; still grayed via class
+          if (/Event/i.test(chanceEl.textContent || '') || !chanceEl.textContent) {
+            chanceEl.textContent = 'Not available';
+          }
+        } else if (chanceEl && /Event/i.test(chanceEl.textContent || '')) {
+          chanceEl.textContent = 'Not available';
         }
       }
     });
@@ -285,7 +333,7 @@
           '<div class="bb-pack-3d-wrap">' +
             '<img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="200" height="200">' +
           '</div>' +
-          '<p>12 obtainable blooks right now. Retired chromas stay listed but grayed — not in the current pool.</p>' +
+          '<p>12 obtainable blooks right now. Past chromas stay listed but grayed — not in the current pool.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
         '</div>' +
         '<div class="home-card bb-home-half">' +
