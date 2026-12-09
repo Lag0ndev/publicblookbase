@@ -1,13 +1,39 @@
 {
-  "lastUpdated": "2026-10-02",
+  "lastUpdated": "2026-12-08",
   "note": "Official Blooket product updates. Exact times unknown unless noted. Newest first.",
   "entries": [
+    {
+      "date": "2026-12-01",
+      "time": "approx",
+      "type": "pack",
+      "title": "Blizzard Pack is LIVE — Blooket Holidays / Winter 2026",
+      "body": "The Blizzard Pack returned for Blooket Holidays with 12 obtainable blooks. New Chroma: Ice Elf (0.05%). Santa Claus remains the Legendary at 1%. Peppermint Bark and Chilly Chameleon are retired. Cost 25 tokens. Watch the reveal: https://www.youtube.com/watch?v=SmDFce6oMFM&t=10s",
+      "images": [
+        {"label": "Blizzard Pack", "kind": "pack", "src": "https://ac.blooket.com/blookassets/packs/blizzard.png"},
+        {"label": "Ice Elf", "kind": "blook", "rarity": "Chroma", "chance": 0.05, "pack": "Blizzard Pack", "src": "https://ac.blooket.com/marketassets/blooks/iceelf.svg"},
+        {"label": "Santa Claus", "kind": "blook", "rarity": "Legendary", "chance": 1, "pack": "Blizzard Pack", "src": "https://ac.blooket.com/marketassets/blooks/santaclaus.svg"},
+        {"label": "Snowman", "kind": "blook", "rarity": "Epic", "chance": 4.25, "pack": "Blizzard Pack", "src": "https://ac.blooket.com/marketassets/blooks/snowman.svg"}
+      ],
+      "video": "https://www.youtube.com/watch?v=SmDFce6oMFM&t=10s"
+    },
+    {
+      "date": "2026-11-04",
+      "time": "approx",
+      "type": "pack",
+      "title": "Autumn Pack 2026",
+      "body": "Autumn Pack returned with Pumpkin Spice Latte (Chroma 0.05%) and Scarecrow (Uncommon). Goldfinch retired. Turkey remains Legendary at 1%. Pack has left the Market.",
+      "images": [
+        {"label": "Autumn Pack", "kind": "pack", "src": "https://ac.blooket.com/blookassets/packs/autumn.png"},
+        {"label": "Pumpkin Spice Latte", "kind": "blook", "rarity": "Chroma", "chance": 0.05, "pack": "Autumn Pack", "src": "https://ac.blooket.com/marketassets/blooks/pumpkinspicelatte.svg"},
+        {"label": "Turkey", "kind": "blook", "rarity": "Legendary", "chance": 1, "pack": "Autumn Pack", "src": "https://ac.blooket.com/marketassets/blooks/turkey.svg"}
+      ]
+    },
     {
       "date": "2026-10-02",
       "time": "19:00:00Z",
       "type": "ui",
       "title": "Blookbase site updates",
-      "body": "Pack Calculator at /calculator with clearer drop % and average results. Autumn & Blizzard packs locked until they return to the Market. Leaks page removed (use What's New + Updates). Online count and Lag0n watermark stay visible with any sidebar layout. Live videos filter is Blooket-only.",
+      "body": "Pack Calculator at /calculator with clearer drop % and average results. Autumn & Blizzard packs unlocked for calculator. Online count and Lag0n watermark stay visible with any sidebar layout. Live videos filter is Blooket-only.",
       "images": []
     },
     {
