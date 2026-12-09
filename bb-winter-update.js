@@ -1,17 +1,15 @@
 /**
- * Winter 2026 — home content + pack data only
- * Does NOT restyle sidebar or global chrome.
- * Pack modals: list every blook; gray if not currently obtainable.
+ * Winter 2026 v6 — home content + pack data + BlookTools title animation
+ * Does NOT restyle sidebar or global chrome. Keeps winter BG/theme.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v5) return;
-  window.__bbWinter2026v5 = 1;
+  if (window.__bbWinter2026v6) return;
+  window.__bbWinter2026v6 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
   var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
 
-  // Currently obtainable from Blizzard Pack (Dec 2026)
   var BLIZZARD_ACTIVE = [
     { name: 'Snow Globe', chance: 14.5, rarity: 'Uncommon' },
     { name: 'Holiday Gift', chance: 14.5, rarity: 'Uncommon' },
@@ -27,7 +25,6 @@
     { name: 'Ice Elf', chance: 0.05, rarity: 'Chroma' }
   ];
 
-  // Past Blizzard blooks — still listed, not currently obtainable
   var BLIZZARD_RETIRED = [
     { name: 'Peppermint Bark', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Chilly Chameleon', chance: null, rarity: 'Chroma', retired: true },
@@ -51,7 +48,6 @@
     { name: 'Hamsta Claus', chance: null, rarity: 'Mystical', retired: true }
   ];
 
-  // Spooky not in market — show all, all grayed
   var SPOOKY_ALL = [
     { name: 'Pumpkin', chance: null, rarity: 'Uncommon', retired: true },
     { name: 'Swamp Monster', chance: null, rarity: 'Uncommon', retired: true },
@@ -69,7 +65,6 @@
     { name: 'Spooky Moth', chance: null, rarity: 'Chroma', retired: true }
   ];
 
-  // Autumn not in market — show all, all grayed
   var AUTUMN_ALL = [
     { name: 'Black Bear', chance: null, rarity: 'Uncommon', retired: true },
     { name: 'Pumpkin Pie', chance: null, rarity: 'Uncommon', retired: true },
@@ -92,72 +87,36 @@
     var s = document.createElement('style');
     s.id = 'bb-winter-css';
     s.textContent = [
+      /* BlookTools-style home title animation */
+      '#view-home .bb-home-hero-title{width:100%;max-width:1000px;box-sizing:border-box;text-align:center;padding:18px 20px 8px;margin:0 auto 4px;animation:bbHomeFadeUp .8s ease both;}',
+      '#view-home .bb-home-title{display:inline-block;margin:20px 0 6px;color:#fff!important;font-family:"Titan One",cursive!important;font-weight:400!important;font-style:normal!important;font-size:clamp(72px,9vw,92px)!important;letter-spacing:normal!important;line-height:1.08!important;text-align:center;-webkit-text-stroke:0!important;text-shadow:3px 3px 0 rgba(0,0,0,.2)!important;filter:none!important;cursor:default;user-select:none;transform-origin:center;animation:bbBlookToolsTitleBob 3.2s ease-in-out infinite;}',
+      '#view-home .bb-home-title span{display:inline-block;animation:bbBlookToolsTitleDrop .72s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(var(--i)*55ms);transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s ease;}',
+      '#view-home .bb-home-title span:hover{transform:translateY(-8px) rotate(-5deg) scale(1.12);color:#fff6a8;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18));}',
+      '@keyframes bbBlookToolsTitleDrop{from{transform:translateY(-42px) scale(.72) rotate(-7deg);opacity:0}to{transform:translateY(0) scale(1) rotate(0);opacity:1}}',
+      '@keyframes bbBlookToolsTitleBob{50%{transform:translateY(-5px)}}',
+      '@keyframes bbHomeFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}',
+      '@media (max-width:768px){#view-home .bb-home-title{font-size:clamp(44px,10vw,56px)!important}}',
+      '@media (prefers-reduced-motion:reduce){#view-home .bb-home-title,#view-home .bb-home-title span{animation:none!important;transition:none!important}}',
+      '#view-home .bb-home-subtitle{color:rgba(255,255,255,.95);font-family:Nunito,sans-serif;font-size:clamp(15px,2vw,19px);font-weight:900;line-height:1.45;margin:10px 0 18px;text-shadow:2px 2px 0 rgba(0,0,0,.25);animation:bbHomeFadeUp .8s .2s ease both;}',
+
       '#view-home .home-wrap{max-width:960px;}',
-      '#view-home .home-grid{',
-      '  display:grid;',
-      '  grid-template-columns:1.35fr 1fr;',
-      '  gap:14px;',
-      '  margin-bottom:14px;',
-      '}',
+      '#view-home .home-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px;}',
       '#view-home .home-card.bb-home-hero{grid-column:1 / -1;}',
-      '#view-home .home-card.bb-home-tall{',
-      '  grid-row:span 2;',
-      '  min-height:280px;',
-      '  display:flex;',
-      '  flex-direction:column;',
-      '}',
+      '#view-home .home-card.bb-home-tall{grid-row:span 2;min-height:280px;display:flex;flex-direction:column;}',
       '#view-home .home-card.bb-home-wide{grid-column:1 / -1;}',
       '#view-home .home-card.bb-home-half{min-height:140px;}',
-      '@media (max-width:700px){',
-      '  #view-home .home-grid{grid-template-columns:1fr;}',
-      '  #view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}',
-      '}',
+      '@media (max-width:700px){#view-home .home-grid{grid-template-columns:1fr;}#view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}}',
 
-      '#view-home .bb-home-tall .bb-pack-3d-wrap{',
-      '  perspective:900px;',
-      '  width:100%;',
-      '  flex:1 1 auto;',
-      '  display:flex;',
-      '  align-items:center;',
-      '  justify-content:center;',
-      '  margin:8px 0 10px;',
-      '  min-height:160px;',
-      '}',
-      '#view-home .bb-pack-3d{',
-      '  width:min(200px, 78%);',
-      '  height:auto;',
-      '  max-width:200px;',
-      '  transform-style:preserve-3d;',
-      '  transition:transform 0.12s ease-out, filter 0.12s ease-out;',
-      '  filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));',
-      '  will-change:transform;',
-      '  cursor:pointer;',
-      '  user-select:none;',
-      '  -webkit-user-drag:none;',
-      '}',
-      '#view-home .bb-pack-3d.is-tilting{',
-      '  transition:transform 0.05s linear, filter 0.05s linear;',
-      '}',
+      '#view-home .bb-home-tall .bb-pack-3d-wrap{perspective:900px;width:100%;flex:1 1 auto;display:flex;align-items:center;justify-content:center;margin:8px 0 10px;min-height:160px;}',
+      '#view-home .bb-pack-3d{width:min(200px,78%);height:auto;max-width:200px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
+      '#view-home .bb-pack-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
       '#view-home .bb-home-tall h3{margin-bottom:4px;}',
       '#view-home .bb-home-tall p{font-size:13px;line-height:1.4;margin:0 0 10px;}',
-      '@media (max-width:700px){',
-      '  #view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}',
-      '  #view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}',
-      '}',
+      '@media (max-width:700px){#view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}#view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}}',
 
-      '.pack-blook.is-retired,.pack-blook.is-unobtainable{',
-      '  opacity:0.48;filter:grayscale(0.92) brightness(0.92);',
-      '  position:relative;cursor:pointer!important;',
-      '}',
-      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{',
-      '  opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);',
-      '}',
-      '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{',
-      '  content:"Not available";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);',
-      '  font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;',
-      '  background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;',
-      '  pointer-events:none;',
-      '}'
+      '.pack-blook.is-retired,.pack-blook.is-unobtainable{opacity:0.48;filter:grayscale(0.92) brightness(0.92);position:relative;cursor:pointer!important;}',
+      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);}',
+      '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{content:"Not available";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -192,11 +151,9 @@
     if (!body) return;
     var grid = body.querySelector('.pack-blooks-grid');
     if (!grid) return;
-
     var titleEl = body.querySelector('.bb-shop-title');
     var packTitle = titleEl ? (titleEl.textContent || '') : '';
     var packOffMarket = /Spooky|Autumn/i.test(packTitle);
-
     grid.querySelectorAll('.pack-blook').forEach(function (el) {
       var title = el.getAttribute('title') || '';
       var chanceEl = el.querySelector('.chance');
@@ -208,10 +165,7 @@
         el.classList.add('is-retired');
         el.classList.add('is-unobtainable');
         if (chanceEl && !/Not available|Retired|—|N\/A|Event/i.test(chanceEl.textContent || '')) {
-          // keep historic % if present; still grayed via class
-          if (/Event/i.test(chanceEl.textContent || '') || !chanceEl.textContent) {
-            chanceEl.textContent = 'Not available';
-          }
+          if (/Event/i.test(chanceEl.textContent || '') || !chanceEl.textContent) chanceEl.textContent = 'Not available';
         } else if (chanceEl && /Event/i.test(chanceEl.textContent || '')) {
           chanceEl.textContent = 'Not available';
         }
@@ -236,7 +190,6 @@
     if (!img || img.__bb3d) return;
     img.__bb3d = 1;
     var wrap = img.parentElement;
-
     function onMove(e) {
       var rect = (wrap || img).getBoundingClientRect();
       var cx = rect.left + rect.width / 2;
@@ -250,28 +203,58 @@
       var rotY = dx * 18;
       var rotX = -dy * 14;
       img.classList.add('is-tilting');
-      img.style.transform =
-        'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(1.08)';
-      img.style.filter =
-        'drop-shadow(0 0 18px rgba(160,220,255,0.9)) drop-shadow(0 0 36px rgba(90,180,255,0.55)) drop-shadow(' +
-        (dx * 10).toFixed(1) + 'px ' + (10 + dy * 6).toFixed(1) + 'px 22px rgba(0,0,0,0.4))';
+      img.style.transform = 'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(1.08)';
+      img.style.filter = 'drop-shadow(0 0 18px rgba(160,220,255,0.9)) drop-shadow(0 0 36px rgba(90,180,255,0.55)) drop-shadow(' + (dx * 10).toFixed(1) + 'px ' + (10 + dy * 6).toFixed(1) + 'px 22px rgba(0,0,0,0.4))';
     }
-
     function onLeave() {
       img.classList.remove('is-tilting');
       img.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
       img.style.filter = GLOW;
     }
-
     img.style.filter = GLOW;
-
     var target = wrap || img;
     target.addEventListener('mousemove', onMove);
     target.addEventListener('mouseleave', onLeave);
-    target.addEventListener('touchmove', function (e) {
-      if (e.touches && e.touches[0]) onMove(e);
-    }, { passive: true });
+    target.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) onMove(e); }, { passive: true });
     target.addEventListener('touchend', onLeave);
+  }
+
+  function ensureHomeTitle(view) {
+    var hero = view.querySelector('.bb-home-hero-title');
+    if (!hero) {
+      hero = document.createElement('section');
+      hero.className = 'bb-home-hero-title';
+      hero.setAttribute('aria-label', 'Blookbase welcome');
+      var wrap = view.querySelector('.home-wrap');
+      if (wrap && wrap.parentNode === view) view.insertBefore(hero, wrap);
+      else view.insertBefore(hero, view.firstChild);
+    }
+    var title = document.getElementById('home-title');
+    if (!title) {
+      title = document.createElement('h1');
+      title.id = 'home-title';
+      hero.insertBefore(title, hero.firstChild);
+    } else if (title.parentNode !== hero) {
+      hero.insertBefore(title, hero.firstChild);
+    }
+    title.className = 'bb-home-title';
+    title.setAttribute('aria-label', 'Blookbase');
+    var spans = title.querySelectorAll('span[style*="--i"]');
+    if (spans.length !== 9) {
+      title.innerHTML = ['B','l','o','o','k','b','a','s','e'].map(function (ch, i) {
+        return '<span aria-hidden="true" style="--i:' + i + '">' + ch + '</span>';
+      }).join('');
+    }
+    var sub = hero.querySelector('.bb-home-subtitle');
+    if (!sub) {
+      sub = document.createElement('p');
+      sub.className = 'bb-home-subtitle';
+      hero.appendChild(sub);
+    }
+    sub.textContent = 'Your #1 hub for Blooket updates, packs, leaks & more! \uD83C\uDFAE';
+    view.querySelectorAll('h1.header-title').forEach(function (h) {
+      if (h.id !== 'home-title') h.style.display = 'none';
+    });
   }
 
   function updateHomeContent() {
@@ -280,8 +263,8 @@
 
     document.body.classList.remove('bb-winter');
 
-    var title = document.getElementById('home-title');
-    if (title) title.textContent = 'Welcome To Blookbase';
+    // Animated Blookbase title (letter drop + bob) — never use textContent
+    ensureHomeTitle(view);
 
     var banner = view.querySelector('.home-banner');
     if (banner && banner.getAttribute('data-bb-winter') !== '2') {
@@ -300,9 +283,7 @@
       var h2 = banner.querySelector('h2');
       if (h2) h2.textContent = 'Blizzard Pack is LIVE!';
       var p = banner.querySelector('p');
-      if (p) {
-        p.textContent = 'Winter is here — Blizzard Pack is in the Market with 12 blooks. Santa Claus at 1%, Ice Elf Chroma at 0.05%.';
-      }
+      if (p) p.textContent = 'Winter is here — Blizzard Pack is in the Market with 12 blooks. Santa Claus at 1%, Ice Elf Chroma at 0.05%.';
       var btn = banner.querySelector('.home-banner-btn');
       if (btn) {
         btn.textContent = 'Open Packs →';
@@ -313,49 +294,36 @@
     var grid = view.querySelector('.home-grid');
     if (!grid) return;
 
-    if (grid.getAttribute('data-bb-winter-layout') !== '4') {
-      grid.setAttribute('data-bb-winter-layout', '4');
+    if (grid.getAttribute('data-bb-winter-layout') !== '5') {
+      grid.setAttribute('data-bb-winter-layout', '5');
       grid.innerHTML =
         '<div class="home-card bb-home-hero">' +
-          '<div class="home-card-top">' +
-            '<span class="home-card-label">Calculator</span>' +
-            '<span class="home-card-badge">Live</span>' +
-          '</div>' +
+          '<div class="home-card-top"><span class="home-card-label">Calculator</span><span class="home-card-badge">Live</span></div>' +
           '<h3>Hunt Ice Elf with the pack calculator</h3>' +
           '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
         '</div>' +
         '<div class="home-card bb-home-tall">' +
-          '<div class="home-card-top">' +
-            '<span class="home-card-label">Packs</span>' +
-          '</div>' +
+          '<div class="home-card-top"><span class="home-card-label">Packs</span></div>' +
           '<h3>Blizzard drop rates</h3>' +
-          '<div class="bb-pack-3d-wrap">' +
-            '<img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="200" height="200">' +
-          '</div>' +
+          '<div class="bb-pack-3d-wrap"><img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="200" height="200"></div>' +
           '<p>12 obtainable blooks right now. Past chromas stay listed but grayed — not in the current pool.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
         '</div>' +
         '<div class="home-card bb-home-half">' +
-          '<div class="home-card-top">' +
-            '<span class="home-card-label">Countdown</span>' +
-          '</div>' +
+          '<div class="home-card-top"><span class="home-card-label">Countdown</span></div>' +
           '<h3>Holiday timers</h3>' +
           '<p>See when Blizzard ends and what is next on the season clock.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'countdown\')">Open Countdown →</button>' +
         '</div>' +
         '<div class="home-card bb-home-half">' +
-          '<div class="home-card-top">' +
-            '<span class="home-card-label">What\'s New</span>' +
-          '</div>' +
+          '<div class="home-card-top"><span class="home-card-label">What\'s New</span></div>' +
           '<h3>Winter update</h3>' +
           '<p>Blizzard reveal and notes for Blooket Holidays 2026.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'whatsnew\')">See What\'s New →</button>' +
         '</div>' +
         '<div class="home-card bb-home-wide">' +
-          '<div class="home-card-top">' +
-            '<span class="home-card-label">Videos</span>' +
-          '</div>' +
+          '<div class="home-card-top"><span class="home-card-label">Videos</span></div>' +
           '<h3>Blizzard Pack on YouTube</h3>' +
           '<p>Openings, lives, and the pack reveal — including the Winter drop video.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'videos\')">Watch Videos →</button>' +
