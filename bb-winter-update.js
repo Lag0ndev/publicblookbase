@@ -1,13 +1,14 @@
 /**
- * Winter 2026 v7 — home content + pack data + BlookTools title animation
+ * Winter 2026 v8 — home + packs + title anim + About team + Ice Elf 3D
  * Does NOT restyle sidebar or global chrome. Keeps winter BG/theme.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v7) return;
-  window.__bbWinter2026v7 = 1;
+  if (window.__bbWinter2026v8) return;
+  window.__bbWinter2026v8 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
+  var ICE_ELF_IMG = 'https://ac.blooket.com/marketassets/blooks/iceelf.svg';
   var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
 
   var BLIZZARD_ACTIVE = [
@@ -110,11 +111,22 @@
       '#view-home .bb-pack-3d{width:min(200px,78%);height:auto;max-width:200px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
       '#view-home .bb-pack-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
       '#view-home .bb-home-tall h3{margin-bottom:4px;}',
+      '#view-home .bb-ice-elf-wrap{perspective:900px;width:100%;display:flex;align-items:center;justify-content:center;margin:10px 0 8px;min-height:120px;}',
+      '#view-home .bb-ice-elf-3d{width:min(140px,55%);height:auto;max-width:140px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(120,220,255,0.85)) drop-shadow(0 0 28px rgba(80,180,255,0.5)) drop-shadow(0 10px 16px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
+      '#view-home .bb-ice-elf-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
+      '#view-about .about-team{margin-top:14px;}',
+      '#view-about .about-team h3{font-family:"Titan One",sans-serif;font-weight:normal;font-size:20px;margin:0 0 10px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.15);}',
+      '#view-about .about-member{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.18);}',
+      '#view-about .about-member:first-of-type{border-top:none;padding-top:0;}',
+      '#view-about .about-role{font-size:11px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;opacity:.9;margin-bottom:2px;}',
+      '#view-about .about-name{font-size:17px;font-weight:900;margin:0 0 4px;}',
+      '#view-about .about-name a{color:#fff;text-decoration:underline;text-underline-offset:2px;}',
+      '#view-about .about-desc{font-size:14px;font-weight:700;line-height:1.45;margin:0;opacity:.95;}',
       '#view-home .bb-home-tall p{font-size:13px;line-height:1.4;margin:0 0 10px;}',
       '@media (max-width:700px){#view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}#view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}}',
 
       '.pack-blook.is-retired,.pack-blook.is-unobtainable{opacity:0.48;filter:grayscale(0.92) brightness(0.92);position:relative;cursor:pointer!important;}',
-      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);}',
+      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{opacity:0.0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);}',
       '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{content:"Not available";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;}'
     ].join('\n');
     document.head.appendChild(s);
@@ -219,10 +231,7 @@
   }
 
   function ensureHomeTitle(view) {
-    // Remove duplicate hero injected by older versions
     view.querySelectorAll('.bb-home-hero-title').forEach(function (el) { el.remove(); });
-
-    // Use the real hero from index.html
     var hero = view.querySelector('section.bb-home-hero');
     if (!hero) {
       hero = document.createElement('section');
@@ -232,7 +241,6 @@
       if (wrap && wrap.parentNode === view) view.insertBefore(hero, wrap);
       else view.insertBefore(hero, view.firstChild);
     }
-
     var title = document.getElementById('home-title');
     if (!title) {
       title = document.createElement('h1');
@@ -249,8 +257,6 @@
         return '<span aria-hidden="true" style="--i:' + i + '">' + ch + '</span>';
       }).join('');
     }
-
-    // Exactly one subtitle under the title
     var subs = Array.prototype.slice.call(hero.querySelectorAll('.bb-home-subtitle'));
     var sub = subs[0];
     for (var si = 1; si < subs.length; si++) subs[si].remove();
@@ -267,7 +273,6 @@
       else hero.appendChild(sub);
     }
     sub.textContent = 'Your #1 hub for Blooket updates, packs, leaks & more! \uD83C\uDFAE';
-
     view.querySelectorAll('h1.header-title').forEach(function (h) {
       if (h.id !== 'home-title') h.style.display = 'none';
     });
@@ -276,9 +281,7 @@
   function updateHomeContent() {
     var view = document.getElementById('view-home');
     if (!view) return;
-
     document.body.classList.remove('bb-winter');
-
     ensureHomeTitle(view);
 
     var banner = view.querySelector('.home-banner');
@@ -309,12 +312,13 @@
     var grid = view.querySelector('.home-grid');
     if (!grid) return;
 
-    if (grid.getAttribute('data-bb-winter-layout') !== '5') {
-      grid.setAttribute('data-bb-winter-layout', '5');
+    if (grid.getAttribute('data-bb-winter-layout') !== '6') {
+      grid.setAttribute('data-bb-winter-layout', '6');
       grid.innerHTML =
         '<div class="home-card bb-home-hero">' +
           '<div class="home-card-top"><span class="home-card-label">Calculator</span><span class="home-card-badge">Live</span></div>' +
           '<h3>Hunt Ice Elf with the pack calculator</h3>' +
+          '<div class="bb-ice-elf-wrap"><img class="bb-ice-elf-3d" src="' + ICE_ELF_IMG + '" alt="Ice Elf" draggable="false" width="140" height="140"></div>' +
           '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
         '</div>' +
@@ -347,6 +351,50 @@
 
     var packImg = grid.querySelector('.bb-pack-3d');
     if (packImg) wirePack3d(packImg);
+    var iceImg = grid.querySelector('.bb-ice-elf-3d');
+    if (iceImg) wirePack3d(iceImg);
+  }
+
+  function updateAboutCredits() {
+    var box = document.querySelector('#view-about .about-box');
+    if (!box || box.getAttribute('data-bb-team') === '1') return;
+    box.setAttribute('data-bb-team', '1');
+
+    var paras = box.querySelectorAll('p');
+    paras.forEach(function (p) {
+      var t = p.textContent || '';
+      if (/Made by/i.test(t) && /Lag0n/i.test(t)) {
+        p.innerHTML = 'Made by <b><a href="https://www.youtube.com/@Lag0n4/" target="_blank" rel="noopener noreferrer">Lag0n</a></b> — owner & founder of Blookbase.';
+      }
+    });
+
+    if (box.querySelector('.about-team')) return;
+    var team = document.createElement('div');
+    team.className = 'about-team';
+    team.innerHTML =
+      '<hr>' +
+      '<h3>Team</h3>' +
+      '<div class="about-member">' +
+        '<div>' +
+          '<div class="about-role">Owner & Founder</div>' +
+          '<div class="about-name"><a href="https://www.youtube.com/@Lag0n4/" target="_blank" rel="noopener noreferrer">Lag0n</a></div>' +
+          '<p class="about-desc">Created Blookbase and built the site — features, data, updates, and everything behind the scenes.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="about-member">' +
+        '<div>' +
+          '<div class="about-role">Co-owner</div>' +
+          '<div class="about-name">FastyJay</div>' +
+          '<p class="about-desc">Co-owner who helps with UI and more across the site.</p>' +
+        '</div>' +
+      '</div>';
+
+    var insertBefore = null;
+    paras.forEach(function (p) {
+      if (/Not affiliated/i.test(p.textContent || '')) insertBefore = p;
+    });
+    if (insertBefore) box.insertBefore(team, insertBefore);
+    else box.appendChild(team);
   }
 
   function refreshMarketIfOpen() {
@@ -359,6 +407,7 @@
     patchMarketPacks();
     patchOpenPackModal();
     updateHomeContent();
+    updateAboutCredits();
     refreshMarketIfOpen();
   }
 
@@ -369,5 +418,6 @@
     patchMarketPacks();
     patchOpenPackModal();
     updateHomeContent();
+    updateAboutCredits();
   }, 1500);
 })();
