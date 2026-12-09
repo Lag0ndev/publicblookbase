@@ -153,7 +153,7 @@
   function loadFixes() {
     loadScript('/bb-calc-online-fix.js?v=blizzard2026', 'data-bb-calc-online');
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
-    loadScript('/bb-blizzard-whatsnew.js?v=2', 'data-bb-blizzard-wn');
+    loadScript('/bb-blizzard-whatsnew.js?v=3', 'data-bb-blizzard-wn');
     loadScript('/bb-winter-update.js?v=5', 'data-bb-winter');
   }
 
