@@ -98,7 +98,6 @@
       '@media (max-width:768px){#view-home .bb-home-title{font-size:clamp(44px,10vw,56px)!important}}',
       '@media (prefers-reduced-motion:reduce){#view-home .bb-home-title,#view-home .bb-home-title span{animation:none!important;transition:none!important}}',
       '#view-home .bb-home-subtitle{color:rgba(255,255,255,.95);font-family:Nunito,sans-serif;font-size:clamp(15px,2vw,19px);font-weight:900;line-height:1.45;margin:6px 0 14px;text-shadow:2px 2px 0 rgba(0,0,0,.25);animation:bbHomeFadeUp .8s .2s ease both;}',
-
       '#view-home .home-wrap{max-width:960px;}',
       '#view-home .home-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px;}',
       '#view-home .home-card.bb-home-hero{grid-column:1 / -1;}',
@@ -106,7 +105,6 @@
       '#view-home .home-card.bb-home-wide{grid-column:1 / -1;}',
       '#view-home .home-card.bb-home-half{min-height:140px;}',
       '@media (max-width:700px){#view-home .home-grid{grid-template-columns:1fr;}#view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}}',
-
       '#view-home .bb-home-tall .bb-pack-3d-wrap{perspective:900px;width:100%;flex:1 1 auto;display:flex;align-items:center;justify-content:center;margin:8px 0 10px;min-height:160px;}',
       '#view-home .bb-pack-3d{width:min(200px,78%);height:auto;max-width:200px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
       '#view-home .bb-pack-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
@@ -124,9 +122,8 @@
       '#view-about .about-desc{font-size:14px;font-weight:700;line-height:1.45;margin:0;opacity:.95;}',
       '#view-home .bb-home-tall p{font-size:13px;line-height:1.4;margin:0 0 10px;}',
       '@media (max-width:700px){#view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}#view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}}',
-
       '.pack-blook.is-retired,.pack-blook.is-unobtainable{opacity:0.48;filter:grayscale(0.92) brightness(0.92);position:relative;cursor:pointer!important;}',
-      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{opacity:0.0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);}',
+      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);}',
       '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{content:"Not available";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;}'
     ].join('\n');
     document.head.appendChild(s);
