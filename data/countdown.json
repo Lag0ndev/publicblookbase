@@ -7,23 +7,31 @@
       "start": "2026-12-01",
       "end": "2027-01-05",
       "status": "live",
-      "notes": "LIVE NOW in Market for Blooket Holidays. 12 blooks including Santa Claus (Legendary 1%) and Ice Elf (Chroma 0.05%). End date estimated from prior holiday windows."
+      "notes": "LIVE NOW in Market for Blooket Holidays (~35 day window). After end, countdown rolls to next-year estimate."
     },
     {
-      "id": "spooky-2026",
+      "id": "spooky-2027",
       "name": "Spooky Pack",
-      "start": "2026-09-30",
-      "end": "2026-11-04",
-      "status": "ended",
-      "notes": "Ended when Autumn Event started."
+      "start": "2027-09-30",
+      "end": "2027-11-04",
+      "status": "upcoming",
+      "notes": "2026 window ended. Estimated next Spooktober ~Sep 30 2027 (~30–35 days)."
     },
     {
-      "id": "autumn-2026",
+      "id": "autumn-2027",
       "name": "Autumn Pack",
-      "start": "2026-11-04",
-      "end": "2026-12-01",
-      "status": "ended",
-      "notes": "Ended before Blizzard Pack opened. 11 blooks including Turkey (Legendary 1%) and Pumpkin Spice Latte (Chroma 0.05%)."
+      "start": "2027-11-04",
+      "end": "2027-12-01",
+      "status": "upcoming",
+      "notes": "2026 window ended. Estimated next Autumn ~Nov 2027 before Holidays."
+    },
+    {
+      "id": "christmas-2027",
+      "name": "Blizzard Pack (next)",
+      "start": "2027-12-01",
+      "end": "2028-01-05",
+      "status": "upcoming",
+      "notes": "After current Blizzard ends, countdown targets next estimated Holidays window."
     }
   ]
 }

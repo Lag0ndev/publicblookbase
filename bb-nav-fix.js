@@ -1,8 +1,8 @@
-/* Blookbase nav + sidebar fix only (Download + Thumbnail removed from site) */
+/* Blookbase nav + sidebar fix (Download + Thumbnail removed; Leaks restored) */
 (function () {
   'use strict';
-  if (window.__bbNavFixV12) return;
-  window.__bbNavFixV12 = 1;
+  if (window.__bbNavFixV13) return;
+  window.__bbNavFixV13 = 1;
 
   function forceCloseSidebar() {
     try {
@@ -51,14 +51,14 @@
   };
 
   function ensureSwitchView() {
-    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV12) return;
+    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV13) return;
     if (typeof window.switchView === 'function') {
       var orig = window.switchView;
       window.switchView = function (view, skipUrl) {
         try {
           forceCloseSidebar();
           if (view === 'download' || view === 'thumbnail' || view === 'thumbnails') view = 'home';
-          if (view === 'leaks') view = 'whatsnew';
+          // leaks stays as leaks (handled by bb-site-extras)
           if (view === 'packsim' && !skipUrl) {
             try { history.pushState({ view: 'packsim' }, '', '/calculator'); } catch (e) {}
             return orig.call(this, view, true);
@@ -68,17 +68,17 @@
           console.warn('[bb-nav] switchView', err);
         }
       };
-      window.switchView.__bbSafeV12 = 1;
+      window.switchView.__bbSafeV13 = 1;
     }
   }
 
   function removeExtraNav() {
-    document.querySelectorAll('[data-view="download"], [data-view="thumbnail"], [data-view="leaks"]').forEach(function (btn) {
+    document.querySelectorAll('[data-view="download"], [data-view="thumbnail"]').forEach(function (btn) {
       var li = btn.closest('li');
       if (li) li.remove();
       else btn.remove();
     });
-    ['view-download', 'view-thumbnail', 'view-leaks'].forEach(function (id) {
+    ['view-download', 'view-thumbnail'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.remove();
     });
@@ -155,6 +155,7 @@
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
     loadScript('/bb-winter-update.js?v=6', 'data-bb-winter');
+    loadScript('/bb-site-extras.js?v=2', 'data-bb-site-extras');
   }
 
   function forceWatermark() {
@@ -169,7 +170,7 @@
       try { view = sessionStorage.getItem('bb_view'); if (view) sessionStorage.removeItem('bb_view'); } catch (e) {}
       if (!view) {
         var seg = (location.pathname.replace(/\/+$/, '') || '/').split('/').filter(Boolean)[0] || '';
-        var map = { calculator: 'packsim', market: 'market', packs: 'market', countdown: 'countdown', whatsnew: 'whatsnew', videos: 'videos', gamemodes: 'gamemodes', banners: 'banners', about: 'about', updates: 'updates', settings: 'settings' };
+        var map = { calculator: 'packsim', market: 'market', packs: 'market', countdown: 'countdown', whatsnew: 'whatsnew', leaks: 'leaks', videos: 'videos', gamemodes: 'gamemodes', banners: 'banners', about: 'about', updates: 'updates', settings: 'settings' };
         view = map[seg] || null;
       }
       if (view && typeof window.switchView === 'function') {
