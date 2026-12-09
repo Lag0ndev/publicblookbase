@@ -1,10 +1,10 @@
 /**
- * Site extras v5: BlookTools dark winter + snow + Leaks
+ * Site extras v7: themes + snow + Leaks content (routing owned by bb-nav-fix)
  */
 (function () {
   'use strict';
-  if (window.__bbSiteExtrasV5) return;
-  window.__bbSiteExtrasV5 = 1;
+  if (window.__bbSiteExtrasV7) return;
+  window.__bbSiteExtrasV7 = 1;
 
   var FISH_IMG = '/assets/fish-tank.jpg';
   var BAZAAR_VID = '/assets/twilight-bazaar.mp4';
@@ -67,7 +67,10 @@
       '.home-card-btn:hover,.home-banner-btn:hover{transform:translateY(-2px) scale(1.02)!important;filter:brightness(1.08)!important;}',
       '.bb-snowflake{position:fixed;top:-10vh;background:#FFF;border-radius:50%;pointer-events:none;z-index:5;box-shadow:0 0 8px rgba(255,255,255,.95);animation:bbFallSnow linear forwards;}',
       '@keyframes bbFallSnow{0%{transform:translateY(0) translateX(0);opacity:.85}100%{transform:translateY(120vh) translateX(var(--snow-drift,30px));opacity:0}}',
-      '@media (prefers-reduced-motion:reduce){.bb-snowflake{display:none!important}}'
+      '@media (prefers-reduced-motion:reduce){.bb-snowflake{display:none!important}}',
+      '#view-leaks{width:100%;}',
+      '#view-leaks .leaks-wrap{max-width:820px;width:100%;padding:12px 16px 40px;box-sizing:border-box;}',
+      '#view-leaks .leaks-section{background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -112,19 +115,13 @@
     else stopSnow();
   }
 
-  function loadFishImage() {
-    fetch('/assets/fish-tank.b64.txt').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) {
-      if (!t || t.indexOf('PLACEHOLDER') === 0) return;
-      FISH_IMG = 'data:image/jpeg;base64,' + t.replace(/\s+/g, '');
-      document.querySelectorAll('img[alt="Fish Tank Trouble"]').forEach(function (img) { img.src = FISH_IMG; });
-    }).catch(function () {});
-  }
-
   function ensureLeaksNav() {
     var existing = document.querySelector('[data-view="leaks"]');
     if (existing) {
       existing.classList.add('sidebar-link');
-      existing.innerHTML = '<span class="sidebar-listIcon"><i class="fas fa-user-secret"></i></span><span class="sidebar-text">Leaks</span>';
+      if (!existing.querySelector('.sidebar-text')) {
+        existing.innerHTML = '<span class="sidebar-listIcon"><i class="fas fa-user-secret"></i></span><span class="sidebar-text">Leaks</span>';
+      }
       existing.setAttribute('onclick', "switchView('leaks')");
       return;
     }
@@ -147,70 +144,34 @@
 
   function ensureLeaksView() {
     var view = document.getElementById('view-leaks');
-    if (view && view.getAttribute('data-bb-leaks') === '5') return;
+    if (view && view.getAttribute('data-bb-leaks') === '7') return view;
     if (view) view.remove();
-    var settings = document.getElementById('view-settings');
-    if (!settings || !settings.parentNode) return;
+    var anchor = document.getElementById('view-settings') || document.getElementById('view-about') || document.querySelector('.main-content');
+    if (!anchor || !anchor.parentNode) return null;
     view = document.createElement('div');
     view.className = 'main-content';
     view.id = 'view-leaks';
-    view.setAttribute('data-bb-leaks', '5');
+    view.setAttribute('data-bb-leaks', '7');
     view.style.display = 'none';
+    view.style.flexDirection = 'column';
+    view.style.alignItems = 'center';
     view.innerHTML =
       '<h1 class="header-title">Leaks</h1><div class="leaks-wrap">' +
       '<div class="leaks-section"><h3>🐟 Fish Tank Trouble <span class="home-card-badge">Coming Soon</span></h3>' +
       '<p style="font-weight:700;margin:0 0 14px;line-height:1.55;opacity:.95"><b>Leaked gamemode</b> — underwater tank with shop, coins, and <b>Feed Fish</b>.</p>' +
       '<div style="border-radius:12px;overflow:hidden;border:3px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);margin-bottom:12px">' +
-      '<img src="' + FISH_IMG + '" alt="Fish Tank Trouble" style="width:100%;height:auto;display:block"></div>' +
+      '<img src="' + FISH_IMG + '" alt="Fish Tank Trouble" style="width:100%;height:auto;display:block" onerror="this.style.display=\'none\'"></div>' +
       '<h3 style="margin-top:18px">Audio assets (leaked)</h3>' + audioHtml() + '</div>' +
       '<div class="leaks-section" style="margin-top:22px"><h3>🛒 Twilight Bazaar exchange</h3>' +
       '<p style="font-weight:700;margin:0 0 12px;line-height:1.55;opacity:.95">Exchange clip — Sandwich, Rainbow Astronaut, Hamsta Claus, Elf Sweater Snowman, Teal Platypus, more.</p>' +
       '<div style="border-radius:12px;overflow:hidden;border:3px solid rgba(255,255,255,.2);background:#000">' +
       '<video controls playsinline preload="metadata" style="width:100%;height:auto;display:block" src="' + BAZAAR_VID + '"></video></div></div></div>';
-    settings.parentNode.insertBefore(view, settings);
-    loadFishImage();
+    anchor.parentNode.insertBefore(view, anchor);
+    return view;
   }
 
-  function showLeaksView() {
-    document.querySelectorAll('.main-content').forEach(function (el) { el.style.display = 'none'; });
-    var v = document.getElementById('view-leaks');
-    if (v) v.style.display = 'block';
-    document.querySelectorAll('.sidebar-link,[data-view]').forEach(function (b) {
-      if (b.getAttribute && b.getAttribute('data-view')) b.classList.toggle('active', b.getAttribute('data-view') === 'leaks');
-    });
-  }
-
-  function patchSwitchView() {
-    if (typeof window.switchView !== 'function' || window.switchView.__bbLeaksOkV5) return;
-    var orig = window.switchView;
-    window.switchView = function (view, skipUrl) {
-      if (view === 'leaks') {
-        ensureLeaksView(); showLeaksView();
-        try { if (!skipUrl) history.pushState({ view: 'leaks' }, '', '/leaks'); } catch (e) {}
-        try { if (window.closeSidebar) window.closeSidebar(); } catch (e) {}
-        return;
-      }
-      setTimeout(maybeSnow, 30);
-      return orig.call(this, view, skipUrl);
-    };
-    window.switchView.__bbLeaksOkV5 = 1;
-  }
-
-  function handleDeepLink() {
-    try {
-      var params = new URLSearchParams(location.search || '');
-      var path = (location.pathname || '').replace(/\/+$/, '') || '/';
-      var fromSession = null;
-      try { fromSession = sessionStorage.getItem('bb_view'); if (fromSession) sessionStorage.removeItem('bb_view'); } catch (e) {}
-      if (params.get('view') === 'leaks' || path === '/leaks' || fromSession === 'leaks') {
-        ensureLeaksView();
-        setTimeout(function () {
-          if (typeof window.switchView === 'function') window.switchView('leaks', true);
-          else showLeaksView();
-        }, 50);
-      }
-    } catch (e) {}
-  }
+  // Used by bb-nav-fix.js — do not remove
+  window.__bbEnsureLeaksView = ensureLeaksView;
 
   function injectThemesSettings() {
     var wrap = document.querySelector('#view-settings .settings-wrap');
@@ -243,8 +204,6 @@
     injectThemesSettings();
     ensureLeaksView();
     ensureLeaksNav();
-    patchSwitchView();
-    handleDeepLink();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
