@@ -1,11 +1,11 @@
 /**
- * Winter 2026 v6 — home content + pack data + BlookTools title animation
+ * Winter 2026 v7 — home content + pack data + BlookTools title animation
  * Does NOT restyle sidebar or global chrome. Keeps winter BG/theme.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v6) return;
-  window.__bbWinter2026v6 = 1;
+  if (window.__bbWinter2026v7) return;
+  window.__bbWinter2026v7 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
   var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
@@ -87,9 +87,8 @@
     var s = document.createElement('style');
     s.id = 'bb-winter-css';
     s.textContent = [
-      /* BlookTools-style home title animation */
-      '#view-home .bb-home-hero-title{width:100%;max-width:1000px;box-sizing:border-box;text-align:center;padding:18px 20px 8px;margin:0 auto 4px;animation:bbHomeFadeUp .8s ease both;}',
-      '#view-home .bb-home-title{display:inline-block;margin:20px 0 6px;color:#fff!important;font-family:"Titan One",cursive!important;font-weight:400!important;font-style:normal!important;font-size:clamp(72px,9vw,92px)!important;letter-spacing:normal!important;line-height:1.08!important;text-align:center;-webkit-text-stroke:0!important;text-shadow:3px 3px 0 rgba(0,0,0,.2)!important;filter:none!important;cursor:default;user-select:none;transform-origin:center;animation:bbBlookToolsTitleBob 3.2s ease-in-out infinite;}',
+      '#view-home section.bb-home-hero{width:100%;max-width:1000px;box-sizing:border-box;text-align:center;padding:8px 20px 0;margin:0 auto 4px;animation:bbHomeFadeUp .8s ease both;}',
+      '#view-home .bb-home-title{display:inline-block;margin:8px 0 4px;color:#fff!important;font-family:"Titan One",cursive!important;font-weight:400!important;font-style:normal!important;font-size:clamp(72px,9vw,92px)!important;letter-spacing:normal!important;line-height:1.08!important;text-align:center;-webkit-text-stroke:0!important;text-shadow:3px 3px 0 rgba(0,0,0,.2)!important;filter:none!important;cursor:default;user-select:none;transform-origin:center;animation:bbBlookToolsTitleBob 3.2s ease-in-out infinite;}',
       '#view-home .bb-home-title span{display:inline-block;animation:bbBlookToolsTitleDrop .72s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(var(--i)*55ms);transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s ease;}',
       '#view-home .bb-home-title span:hover{transform:translateY(-8px) rotate(-5deg) scale(1.12);color:#fff6a8;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18));}',
       '@keyframes bbBlookToolsTitleDrop{from{transform:translateY(-42px) scale(.72) rotate(-7deg);opacity:0}to{transform:translateY(0) scale(1) rotate(0);opacity:1}}',
@@ -97,7 +96,7 @@
       '@keyframes bbHomeFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}',
       '@media (max-width:768px){#view-home .bb-home-title{font-size:clamp(44px,10vw,56px)!important}}',
       '@media (prefers-reduced-motion:reduce){#view-home .bb-home-title,#view-home .bb-home-title span{animation:none!important;transition:none!important}}',
-      '#view-home .bb-home-subtitle{color:rgba(255,255,255,.95);font-family:Nunito,sans-serif;font-size:clamp(15px,2vw,19px);font-weight:900;line-height:1.45;margin:10px 0 18px;text-shadow:2px 2px 0 rgba(0,0,0,.25);animation:bbHomeFadeUp .8s .2s ease both;}',
+      '#view-home .bb-home-subtitle{color:rgba(255,255,255,.95);font-family:Nunito,sans-serif;font-size:clamp(15px,2vw,19px);font-weight:900;line-height:1.45;margin:6px 0 14px;text-shadow:2px 2px 0 rgba(0,0,0,.25);animation:bbHomeFadeUp .8s .2s ease both;}',
 
       '#view-home .home-wrap{max-width:960px;}',
       '#view-home .home-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px;}',
@@ -220,21 +219,26 @@
   }
 
   function ensureHomeTitle(view) {
-    var hero = view.querySelector('.bb-home-hero-title');
+    // Remove duplicate hero injected by older versions
+    view.querySelectorAll('.bb-home-hero-title').forEach(function (el) { el.remove(); });
+
+    // Use the real hero from index.html
+    var hero = view.querySelector('section.bb-home-hero');
     if (!hero) {
       hero = document.createElement('section');
-      hero.className = 'bb-home-hero-title';
+      hero.className = 'bb-home-hero';
       hero.setAttribute('aria-label', 'Blookbase welcome');
       var wrap = view.querySelector('.home-wrap');
       if (wrap && wrap.parentNode === view) view.insertBefore(hero, wrap);
       else view.insertBefore(hero, view.firstChild);
     }
+
     var title = document.getElementById('home-title');
     if (!title) {
       title = document.createElement('h1');
       title.id = 'home-title';
       hero.insertBefore(title, hero.firstChild);
-    } else if (title.parentNode !== hero) {
+    } else if (!hero.contains(title)) {
       hero.insertBefore(title, hero.firstChild);
     }
     title.className = 'bb-home-title';
@@ -245,13 +249,25 @@
         return '<span aria-hidden="true" style="--i:' + i + '">' + ch + '</span>';
       }).join('');
     }
-    var sub = hero.querySelector('.bb-home-subtitle');
+
+    // Exactly one subtitle under the title
+    var subs = Array.prototype.slice.call(hero.querySelectorAll('.bb-home-subtitle'));
+    var sub = subs[0];
+    for (var si = 1; si < subs.length; si++) subs[si].remove();
+    view.querySelectorAll('.bb-home-subtitle').forEach(function (el) {
+      if (!hero.contains(el)) el.remove();
+    });
     if (!sub) {
       sub = document.createElement('p');
       sub.className = 'bb-home-subtitle';
       hero.appendChild(sub);
     }
+    if (title.nextSibling !== sub) {
+      if (title.nextSibling) hero.insertBefore(sub, title.nextSibling);
+      else hero.appendChild(sub);
+    }
     sub.textContent = 'Your #1 hub for Blooket updates, packs, leaks & more! \uD83C\uDFAE';
+
     view.querySelectorAll('h1.header-title').forEach(function (h) {
       if (h.id !== 'home-title') h.style.display = 'none';
     });
@@ -263,7 +279,6 @@
 
     document.body.classList.remove('bb-winter');
 
-    // Animated Blookbase title (letter drop + bob) — never use textContent
     ensureHomeTitle(view);
 
     var banner = view.querySelector('.home-banner');
