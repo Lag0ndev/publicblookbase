@@ -82,7 +82,6 @@
       var el = document.getElementById(id);
       if (el) el.remove();
     });
-    // Remove any leftover Pack Sim nav/card from older deploys
     document.querySelectorAll('[data-bb-packsim-nav]').forEach(function (btn) {
       var li = btn.closest('li');
       if (li) li.remove();
@@ -152,8 +151,10 @@
   }
 
   function loadFixes() {
-    loadScript('/bb-calc-online-fix.js?v=4', 'data-bb-calc-online');
+    // v=blizzard2026 busts CDN/browser cache after unlock + What's New
+    loadScript('/bb-calc-online-fix.js?v=blizzard2026', 'data-bb-calc-online');
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
+    loadScript('/bb-blizzard-whatsnew.js?v=1', 'data-bb-blizzard-wn');
   }
 
   function forceWatermark() {
