@@ -1,4 +1,7 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/((?!assets/|api/|data/|firebase/).*)", "destination": "/index.html" }
+  ]
 }
