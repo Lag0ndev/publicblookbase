@@ -1,10 +1,10 @@
 /**
- * Injects Blizzard Pack What's New with drop-rate blook grid + video.
+ * Injects Blizzard Pack What's New with full blook grid (active + retired grayed) + video.
  */
 (function () {
   'use strict';
-  if (window.__bbBlizzardWNv2) return;
-  window.__bbBlizzardWNv2 = 1;
+  if (window.__bbBlizzardWNv3) return;
+  window.__bbBlizzardWNv3 = 1;
 
   function blookImg(name) {
     if (typeof getBlookImg === 'function') {
@@ -20,7 +20,7 @@
   function blookCard(name, rarity, chance) {
     var safeName = String(name).replace(/'/g, "\\'");
     var chanceAttr = chance == null ? 'null' : String(chance);
-    var chanceLabel = chance == null ? 'Retired' : (chance + '%');
+    var chanceLabel = chance == null ? 'Not available' : (chance + '%');
     var retiredClass = chance == null ? ' is-retired is-unobtainable' : '';
     return (
       '<div class="pack-blook bb-click' + retiredClass + '" style="cursor:pointer" ' +
@@ -39,16 +39,15 @@
     var wrap = view.querySelector('.leaks-wrap');
     if (!wrap) return;
 
-    // Upgrade old inject if present without blook grid
     var existing = wrap.querySelector('[data-bb-blizzard]');
-    if (existing && existing.getAttribute('data-bb-blizzard') === '2') return;
+    if (existing && existing.getAttribute('data-bb-blizzard') === '3') return;
     if (existing) existing.remove();
 
     var section = document.createElement('div');
     section.className = 'leaks-section';
-    section.setAttribute('data-bb-blizzard', '2');
+    section.setAttribute('data-bb-blizzard', '3');
 
-    var blooks =
+    var active =
       blookCard('Snow Globe', 'Uncommon', 14.5) +
       blookCard('Holiday Gift', 'Uncommon', 14.5) +
       blookCard('Hot Chocolate', 'Uncommon', 14.5) +
@@ -62,12 +61,34 @@
       blookCard('Santa Claus', 'Legendary', 1) +
       blookCard('Ice Elf', 'Chroma', 0.05);
 
+    var retired =
+      blookCard('Peppermint Bark', 'Chroma', null) +
+      blookCard('Chilly Chameleon', 'Chroma', null) +
+      blookCard('Cozy Baby Penguin', 'Chroma', null) +
+      blookCard('Holiday Elf', 'Chroma', null) +
+      blookCard('Blue Sweater Snowman', 'Chroma', null) +
+      blookCard('Red Sweater Snowman', 'Chroma', null) +
+      blookCard('Elf Sweater Snowman', 'Chroma', null) +
+      blookCard('Frost Wreath', 'Chroma', null) +
+      blookCard('Tropical Globe', 'Chroma', null) +
+      blookCard('London Snow Globe', 'Chroma', null) +
+      blookCard('Japan Snow Globe', 'Chroma', null) +
+      blookCard('Egypt Snow Globe', 'Chroma', null) +
+      blookCard('Paris Snow Globe', 'Chroma', null) +
+      blookCard('New York Snow Globe', 'Chroma', null) +
+      blookCard('Santa Claws', 'Chroma', null) +
+      blookCard('Cookies Combo', 'Chroma', null) +
+      blookCard('Chilly Flamingo', 'Chroma', null) +
+      blookCard('Snowy Bush Monster', 'Chroma', null) +
+      blookCard('Nutcracker Koala', 'Chroma', null) +
+      blookCard('Hamsta Claus', 'Mystical', null);
+
     section.innerHTML =
       '<h3>❄️ Blizzard Pack is LIVE — Winter / Blooket Holidays 2026</h3>' +
       '<p style="font-weight:700;margin:0 0 14px;line-height:1.55;opacity:0.95;">' +
       '<b>Blizzard Pack</b> is back in the Market (25 tokens) for Blooket Holidays. ' +
       '<b>12 blooks</b> including <b>Santa Claus</b> (Legendary 1%) and the new <b>Ice Elf</b> (Chroma 0.05%). ' +
-      'Peppermint Bark & Chilly Chameleon are retired.</p>' +
+      'Past chromas stay listed below but grayed — not obtainable from the pack right now.</p>' +
       '<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;' +
       'border:3px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.25);margin-bottom:4px;">' +
       '<iframe src="https://www.youtube.com/embed/SmDFce6oMFM?start=10" title="Blizzard Pack / Winter Blooket" ' +
@@ -79,8 +100,8 @@
 
       '<h3>Blizzard Pack · 25 tokens</h3>' +
       '<p style="font-weight:700;margin:0 0 12px;line-height:1.55;opacity:0.95;">' +
-      'Official drop rates from the in-game Pack modal:</p>' +
-      '<div class="pack-blooks-grid" style="margin-top:4px;">' + blooks + '</div>';
+      'All blooks in this pack. Current drop rates are shown; grayed ones are not obtainable right now:</p>' +
+      '<div class="pack-blooks-grid" style="margin-top:4px;">' + active + retired + '</div>';
 
     wrap.insertBefore(section, wrap.firstChild);
   }
