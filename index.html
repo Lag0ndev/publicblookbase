@@ -4432,6 +4432,147 @@
       body { color: #1a1a1a; }
       .main-content { position: relative; z-index: 1; }
     </style>
+
+
+<style id="blooktools-new-home-title-buttons">
+/* Match the current BlookTools homepage title treatment. */
+#view-home .bb-home-hero {
+    width: 100%;
+    max-width: 1000px;
+    box-sizing: border-box;
+    text-align: center;
+    padding: 18px 20px 28px;
+    margin: 0 auto 8px;
+    animation: bbHomeFadeUp .8s ease both;
+}
+#view-home .bb-home-title {
+    display: inline-block;
+    margin: 28px 0 6px;
+    color: #fff !important;
+    font-family: 'Titan One', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    font-size: clamp(72px, 9vw, 92px) !important;
+    letter-spacing: normal !important;
+    line-height: 1.08 !important;
+    text-align: center;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.2) !important;
+    filter: none !important;
+    cursor: default;
+    user-select: none;
+    transform-origin: center;
+    animation: bbBlookToolsTitleBob 3.2s ease-in-out infinite;
+}
+#view-home .bb-home-title span {
+    display: inline-block;
+    animation: bbBlookToolsTitleDrop .72s cubic-bezier(.34,1.56,.64,1) backwards;
+    animation-delay: calc(var(--i) * 55ms);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), color .2s ease;
+}
+#view-home .bb-home-title span:hover {
+    transform: translateY(-8px) rotate(-5deg) scale(1.12);
+    color: #fff6a8;
+    filter: drop-shadow(0 5px 0 rgba(0,0,0,.18));
+}
+@keyframes bbBlookToolsTitleDrop {
+    from { transform: translateY(-42px) scale(.72) rotate(-7deg); opacity: 0; }
+    to { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+@keyframes bbBlookToolsTitleBob {
+    50% { transform: translateY(-5px); }
+}
+@media (max-width: 768px) {
+    #view-home .bb-home-title { font-size: clamp(44px, 10vw, 56px) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #view-home .bb-home-title,
+    #view-home .bb-home-title span {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+#view-home .bb-home-subtitle {
+    color: rgba(255,255,255,.95);
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(15px, 2vw, 19px);
+    font-weight: 900;
+    line-height: 1.45;
+    margin: 10px 0 22px;
+    text-shadow: 2px 2px 0 var(--subtitle-shadow, rgba(0,0,0,.25));
+    animation: bbHomeFadeUp .8s .2s ease both;
+}
+
+/* BlookTools homepage button styles transferred to Blookbase's existing home buttons. */
+#view-home .home-banner-btn,
+#view-home .home-card-btn {
+    display: inline-block !important;
+    position: relative !important;
+    overflow: hidden;
+    isolation: isolate;
+    box-sizing: border-box;
+    padding: 16px 30px !important;
+    border: 1px solid rgba(255,255,255,.3) !important;
+    border-radius: 16px !important;
+    color: #fff !important;
+    font-family: 'Titan One', cursive !important;
+    font-size: 1.3rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 1.5px !important;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,.14);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,.2) !important;
+    transition: all .2s cubic-bezier(.175,.885,.32,1.275) !important;
+}
+#view-home .home-banner-btn::after,
+#view-home .home-card-btn::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -50%;
+    left: -60%;
+    width: 20%;
+    height: 200%;
+    background: rgba(255,255,255,.3);
+    transform: rotate(30deg);
+    transition: left .5s ease;
+    pointer-events: none;
+}
+#view-home .home-banner-btn:hover::after,
+#view-home .home-card-btn:hover::after { left: 120%; }
+#view-home .home-banner-btn:hover,
+#view-home .home-card-btn:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 25px rgba(0,0,0,.3) !important;
+}
+#view-home .home-banner-btn:active,
+#view-home .home-card-btn:active {
+    transform: translateY(2px) scale(.98);
+}
+/* The same color variants used by BlookTools' .btn-green/.btn-blook/.btn-red/.btn-blue. */
+#view-home .home-banner-btn { background: linear-gradient(135deg, rgba(12,230,245,.95), rgba(11,194,207,.95)) !important; }
+#view-home .home-card-btn { align-self: flex-start; margin-top: auto; }
+#view-home .home-card:nth-child(1) .home-card-btn { background: linear-gradient(135deg, rgba(76,224,54,.95), rgba(60,181,41,.95)) !important; }
+#view-home .home-card:nth-child(2) .home-card-btn { background: linear-gradient(135deg, rgba(255,77,77,.95), rgba(229,57,53,.95)) !important; }
+#view-home .home-card:nth-child(3) .home-card-btn { background: linear-gradient(135deg, rgba(30,136,229,.95), rgba(21,101,192,.95)) !important; }
+#view-home .home-banner-btn { white-space: nowrap; }
+@media (max-width: 640px) {
+    #view-home .home-banner-btn { width: 100%; }
+}
+@media (max-width: 420px) {
+    #view-home .home-card-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #view-home .home-banner-btn,
+    #view-home .home-card-btn,
+    #view-home .home-banner-btn::after,
+    #view-home .home-card-btn::after { transition: none !important; }
+}
+</style>
+
 </head>
 <body>
 <noscript style="display:block;padding:24px;font-family:sans-serif;background:#fff;color:#000;"><h1>Blookbase</h1><p>Enable JavaScript to use the full site. Static content requires JS for navigation.</p></noscript>
@@ -4617,7 +4758,10 @@
     </div>
 
     <div class="main-content" id="view-home" style="display:flex;">
-        <h1 class="header-title" id="home-title">Welcome To Blookbase</h1>
+        <section class="bb-home-hero" aria-label="Blookbase welcome">
+            <h1 class="bb-home-title" id="home-title" aria-label="Blookbase"><span aria-hidden="true" style="--i:0">B</span><span aria-hidden="true" style="--i:1">l</span><span aria-hidden="true" style="--i:2">o</span><span aria-hidden="true" style="--i:3">o</span><span aria-hidden="true" style="--i:4">k</span><span aria-hidden="true" style="--i:5">b</span><span aria-hidden="true" style="--i:6">a</span><span aria-hidden="true" style="--i:7">s</span><span aria-hidden="true" style="--i:8">e</span></h1>
+            <p class="bb-home-subtitle">Your #1 hub for Blooket updates, packs, leaks &amp; more! 🎮</p>
+        </section>
         <div class="home-wrap">
             <div class="home-banner">
                 <div class="home-banner-main">
@@ -5813,7 +5957,14 @@
 
         function setHomeTitle() {
             const el = document.getElementById('home-title');
-            if (el) el.textContent = 'Welcome To Blookbase';
+            if (el) {
+                // Rebuild the title as individual animated letters, matching BlookTools.
+                // Do not use textContent here: that would remove the spans and disable hover effects.
+                el.innerHTML = [...'Blookbase'].map((ch, i) =>
+                    `<span aria-hidden="true" style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`
+                ).join('');
+                el.setAttribute('aria-label', 'Blookbase');
+            }
             renderHomeFeatured();
         }
 
