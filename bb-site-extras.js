@@ -1,10 +1,11 @@
 /**
- * Site extras v7: themes + snow + Leaks content (routing owned by bb-nav-fix)
+ * Site extras v8: themes + snow + Leaks + performance + Shorts
+ * (routing owned by bb-nav-fix)
  */
 (function () {
   'use strict';
-  if (window.__bbSiteExtrasV7) return;
-  window.__bbSiteExtrasV7 = 1;
+  if (window.__bbSiteExtrasV8) return;
+  window.__bbSiteExtrasV8 = 1;
 
   var FISH_IMG = '/assets/fish-tank.jpg';
   var BAZAAR_VID = '/assets/twilight-bazaar.mp4';
@@ -108,6 +109,7 @@
     document.querySelectorAll('.bb-snowflake').forEach(function (s) { s.remove(); });
   }
   function maybeSnow() {
+    try { if (localStorage.getItem('blookbase_no_anim') === '1') { stopSnow(); return; } } catch (e) {}
     var key = null;
     try { key = localStorage.getItem('blookbase_theme'); } catch (e) {}
     if (!key) key = 'winter';
@@ -170,7 +172,6 @@
     return view;
   }
 
-  // Used by bb-nav-fix.js — do not remove
   window.__bbEnsureLeaksView = ensureLeaksView;
 
   function injectThemesSettings() {
@@ -195,15 +196,252 @@
     window.setSiteTheme.__bbSnow = 1;
   }
 
+  function applyNoAnim(on) {
+    try {
+      if (on) {
+        document.body.classList.add('bb-no-anim');
+        localStorage.setItem('blookbase_no_anim', '1');
+        stopSnow();
+      } else {
+        document.body.classList.remove('bb-no-anim');
+        localStorage.setItem('blookbase_no_anim', '0');
+        maybeSnow();
+      }
+    } catch (e) {}
+  }
+
+  function injectNoAnimCss() {
+    if (document.getElementById('bb-no-anim-css')) return;
+    var s = document.createElement('style');
+    s.id = 'bb-no-anim-css';
+    s.textContent = [
+      'body.bb-no-anim *, body.bb-no-anim *::before, body.bb-no-anim *::after{',
+      '  animation:none!important; transition:none!important; scroll-behavior:auto!important;',
+      '}',
+      'body.bb-no-anim .bb-snowflake{display:none!important;}',
+      'body.bb-no-anim .bgBlooks{animation:none!important;}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  function injectPerformanceSettings() {
+    var wrap = document.querySelector('#view-settings .settings-wrap');
+    if (!wrap || document.getElementById('bb-perf-section')) return;
+    var sec = document.createElement('div');
+    sec.className = 'settings-section';
+    sec.id = 'bb-perf-section';
+    var checked = false;
+    try { checked = localStorage.getItem('blookbase_no_anim') === '1'; } catch (e) {}
+    sec.innerHTML =
+      '<h3>Performance</h3>' +
+      '<p class="settings-hint">Turn off motion to make the site feel snappier on slower devices.</p>' +
+      '<label class="custom-color-item" style="flex-direction:row;align-items:center;gap:10px;cursor:pointer;">' +
+      '<input type="checkbox" id="bb-no-anim-toggle" ' + (checked ? 'checked ' : '') +
+      'onchange="window.__bbSetNoAnim(this.checked)" style="width:18px;height:18px;accent-color:#fff;">' +
+      '<span>Remove animations</span></label>';
+    var themes = document.getElementById('bb-themes-section');
+    if (themes && themes.parentNode === wrap) {
+      if (themes.nextSibling) wrap.insertBefore(sec, themes.nextSibling);
+      else wrap.appendChild(sec);
+    } else {
+      wrap.insertBefore(sec, wrap.firstChild);
+    }
+    window.__bbSetNoAnim = function (on) { applyNoAnim(!!on); };
+  }
+
+  function isShortVideo(v) {
+    if (!v) return false;
+    if (v.isShort === true) return true;
+    var title = String(v.title || '');
+    var desc = String(v.description || v.desc || '');
+    if (/#shorts?\b/i.test(title) || /#shorts?\b/i.test(desc)) return true;
+    if (v.durationSeconds != null && Number(v.durationSeconds) > 0 && Number(v.durationSeconds) <= 60) return true;
+    if (v.duration && typeof v.duration === 'string') {
+      var m = v.duration.match(/PT(?:(\d+)M)?(?:(\d+)S)?/i);
+      if (m) {
+        var sec = (parseInt(m[1] || '0', 10) * 60) + parseInt(m[2] || '0', 10);
+        if (sec > 0 && sec <= 60) return true;
+      }
+    }
+    return false;
+  }
+
+  function injectShortsFilter() {
+    var filters = document.querySelector('.video-filters');
+    if (!filters || filters.querySelector('[data-filter="shorts"]')) return;
+    var liveBtn = filters.querySelector('[data-filter="live"]');
+    var btn = document.createElement('button');
+    btn.className = 'video-filter-btn';
+    btn.setAttribute('data-filter', 'shorts');
+    btn.type = 'button';
+    btn.innerHTML = '<i class="fas fa-mobile-screen-button"></i> Shorts';
+    btn.onclick = function () { window.setVideoFilter('shorts'); };
+    if (liveBtn && liveBtn.nextSibling) filters.insertBefore(btn, liveBtn.nextSibling);
+    else if (liveBtn) liveBtn.parentNode.insertBefore(btn, liveBtn.nextSibling);
+    else filters.appendChild(btn);
+  }
+
+  function parseIsoDuration(iso) {
+    if (!iso || typeof iso !== 'string') return null;
+    var m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/i);
+    if (!m) return null;
+    return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2] || '0', 10) * 60) + parseInt(m[3] || '0', 10);
+  }
+
+  function patchVideoEnrichForShorts() {
+    if (typeof window.enrichVideosWithApi !== 'function' || window.enrichVideosWithApi.__bbShorts) return;
+    var orig = window.enrichVideosWithApi;
+    window.enrichVideosWithApi = async function (items) {
+      var out = await orig.apply(this, arguments);
+      try {
+        (out || []).forEach(function (v) {
+          if (isShortVideo(v)) v.isShort = true;
+        });
+        var key = (typeof YOUTUBE_API_KEY !== 'undefined') ? YOUTUBE_API_KEY : null;
+        if (key && out && out.length) {
+          var need = out.filter(function (v) { return v && v.id && v.isShort !== true; }).map(function (v) { return v.id; });
+          need = need.slice(0, 50);
+          if (need.length) {
+            var url = 'https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=' +
+              encodeURIComponent(need.join(',')) + '&key=' + encodeURIComponent(key);
+            var res = await fetch(url);
+            if (res.ok) {
+              var data = await res.json();
+              var map = {};
+              (data.items || []).forEach(function (it) {
+                map[it.id] = parseIsoDuration((it.contentDetails || {}).duration);
+              });
+              out.forEach(function (v) {
+                if (map[v.id] != null) {
+                  v.durationSeconds = map[v.id];
+                  if (map[v.id] > 0 && map[v.id] <= 60) v.isShort = true;
+                }
+              });
+            }
+          }
+        }
+        window.__bbVideoCache = out.slice();
+      } catch (e) {}
+      return out;
+    };
+    window.enrichVideosWithApi.__bbShorts = 1;
+  }
+
+  function renderShortsGrid() {
+    var grid = document.getElementById('videos-grid');
+    var pager = document.getElementById('video-pagination');
+    if (!grid) return;
+    var cache = window.__bbVideoCache;
+    var list = Array.isArray(cache) ? cache.filter(isShortVideo) : [];
+    list.sort(function (a, b) { return (b.published || 0) - (a.published || 0); });
+
+    document.querySelectorAll('.video-filters > .video-filter-btn[data-filter]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-filter') === 'shorts');
+    });
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="video-card" style="grid-column:1/-1;padding:22px;text-align:center;">' +
+        '<div class="video-title" style="margin-bottom:8px;">No Shorts found yet</div>' +
+        '<div class="video-meta">Tap <b>Refresh</b> to pull the latest uploads — Shorts are detected via #shorts tags and video length (≤60s).</div>' +
+        '<div style="margin-top:14px;"><a class="video-filter-btn" style="display:inline-block;text-decoration:none;" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Blooket+%23shorts">Search Blooket Shorts on YouTube →</a></div>' +
+        '</div>';
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+
+    var page = window.__bbShortsPage || 1;
+    var per = 12;
+    var totalPages = Math.max(1, Math.ceil(list.length / per));
+    if (page > totalPages) page = totalPages;
+    window.__bbShortsPage = page;
+    var start = (page - 1) * per;
+    var slice = list.slice(start, start + per);
+    window._videoPageItems = slice;
+
+    grid.innerHTML = slice.map(function (v, idx) {
+      var thumb = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
+      var ch = String(v.channel || v.channelTitle || 'YouTube').replace(/</g, '<');
+      var title = String(v.title || 'Short').replace(/</g, '<');
+      return '<div class="video-card" onclick="openVideoModal(' + idx + ')" role="button" tabindex="0">' +
+        '<img class="video-thumb" src="' + thumb + '" alt="" loading="lazy">' +
+        '<div class="video-info"><div class="video-title">' + title + '</div>' +
+        '<div class="video-meta"><span>' + ch + '</span><span class="likes">Short</span></div></div></div>';
+    }).join('');
+
+    if (pager) {
+      var html = '';
+      for (var i = 1; i <= totalPages && i <= 10; i++) {
+        html += '<button type="button" class="page-btn' + (i === page ? ' active' : '') + '" data-bb-shorts-page="' + i + '">' + i + '</button>';
+      }
+      pager.innerHTML = html;
+      pager.querySelectorAll('[data-bb-shorts-page]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          window.__bbShortsPage = parseInt(b.getAttribute('data-bb-shorts-page'), 10) || 1;
+          renderShortsGrid();
+        });
+      });
+    }
+  }
+
+  function patchVideoFilters() {
+    if (window.setVideoFilter && !window.setVideoFilter.__bbShorts) {
+      var origSet = window.setVideoFilter;
+      window.setVideoFilter = function (filter) {
+        if (filter === 'shorts') {
+          window.__bbShortsPage = 1;
+          document.querySelectorAll('.video-filters > .video-filter-btn[data-filter]').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-filter') === 'shorts');
+          });
+          if (typeof window.refreshVideosFromYouTube === 'function' && !window.__bbVideoCache) {
+            try { window.refreshVideosFromYouTube(false); } catch (e) {}
+          }
+          setTimeout(renderShortsGrid, 50);
+          setTimeout(renderShortsGrid, 800);
+          return;
+        }
+        return origSet.apply(this, arguments);
+      };
+      window.setVideoFilter.__bbShorts = 1;
+    }
+    if (window.renderVideos && !window.renderVideos.__bbShorts) {
+      var origRender = window.renderVideos;
+      window.renderVideos = function () {
+        var shortsBtn = document.querySelector('.video-filter-btn[data-filter="shorts"]');
+        if (shortsBtn && shortsBtn.classList.contains('active')) {
+          renderShortsGrid();
+          return;
+        }
+        return origRender.apply(this, arguments);
+      };
+      window.renderVideos.__bbShorts = 1;
+    }
+    if (window.refreshVideosFromYouTube && !window.refreshVideosFromYouTube.__bbShortsCache) {
+      var origRef = window.refreshVideosFromYouTube;
+      window.refreshVideosFromYouTube = async function () {
+        var r = await origRef.apply(this, arguments);
+        var shortsBtn = document.querySelector('.video-filter-btn[data-filter="shorts"]');
+        if (shortsBtn && shortsBtn.classList.contains('active')) setTimeout(renderShortsGrid, 30);
+        return r;
+      };
+      window.refreshVideosFromYouTube.__bbShortsCache = 1;
+    }
+  }
+
   function boot() {
     injectBtThemes();
     forceWinterDefault();
     injectCss();
+    injectNoAnimCss();
     patchThemeSnow();
+    try { if (localStorage.getItem('blookbase_no_anim') === '1') applyNoAnim(true); } catch (e) {}
     maybeSnow();
     injectThemesSettings();
+    injectPerformanceSettings();
     ensureLeaksView();
     ensureLeaksNav();
+    injectShortsFilter();
+    patchVideoEnrichForShorts();
+    patchVideoFilters();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
