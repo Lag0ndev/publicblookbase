@@ -1,40 +1,15 @@
-/* Blookbase nav V18 — SPA routing fix (no refresh loops) */
+/* Blookbase nav V19 — query-based SPA routes (no path 404 / no refresh loops) */
 (function () {
   'use strict';
-  if (window.__bbNavFixV18) return;
-  window.__bbNavFixV18 = 1;
+  if (window.__bbNavFixV19) return;
+  window.__bbNavFixV19 = 1;
 
-  var PATH_TO_VIEW = {
-    '': 'home',
-    home: 'home',
-    countdown: 'countdown',
-    whatsnew: 'whatsnew',
-    leaks: 'leaks',
-    videos: 'videos',
-    gamemodes: 'gamemodes',
-    banners: 'banners',
-    market: 'market',
+  var ALIAS = {
+    download: 'home',
+    thumbnail: 'home',
+    thumbnails: 'home',
     packs: 'market',
-    packsim: 'packsim',
-    calculator: 'packsim',
-    updates: 'updates',
-    settings: 'settings',
-    about: 'about'
-  };
-
-  var VIEW_TO_PATH = {
-    home: '/',
-    countdown: '/countdown',
-    whatsnew: '/whatsnew',
-    leaks: '/leaks',
-    videos: '/videos',
-    gamemodes: '/gamemodes',
-    banners: '/banners',
-    market: '/market',
-    packsim: '/calculator',
-    updates: '/updates',
-    settings: '/settings',
-    about: '/about'
+    calculator: 'packsim'
   };
 
   function forceCloseSidebar() {
@@ -89,6 +64,11 @@
     });
   }
 
+  function urlForView(view) {
+    if (!view || view === 'home') return '/';
+    return '/?view=' + encodeURIComponent(view);
+  }
+
   function showLeaksOnly() {
     try {
       if (typeof window.__bbEnsureLeaksView === 'function') window.__bbEnsureLeaksView();
@@ -109,6 +89,17 @@
     }
   }
 
+  function pushViewUrl(view) {
+    try {
+      if (location.protocol === 'file:') return;
+      var next = urlForView(view);
+      var cur = location.pathname + (location.search || '');
+      if (cur !== next && cur !== next.replace(/\/$/, '')) {
+        history.pushState({ view: view }, '', next);
+      }
+    } catch (e) {}
+  }
+
   function ensureSwitchView() {
     if (typeof window.switchView !== 'function') return;
     if (window.switchView.__bbRoutingOk) return;
@@ -118,37 +109,20 @@
       try {
         forceCloseSidebar();
 
-        if (view === 'download' || view === 'thumbnail' || view === 'thumbnails') view = 'home';
-        if (view === 'packs') view = 'market';
-        if (view === 'calculator') view = 'packsim';
+        if (ALIAS[view]) view = ALIAS[view];
 
         if (view === 'leaks') {
           showLeaksOnly();
-          if (!skipUrl) {
-            try {
-              if (location.protocol !== 'file:' && location.pathname !== '/leaks') {
-                history.pushState({ view: 'leaks' }, '', '/leaks');
-              }
-            } catch (e) {}
-          }
+          if (!skipUrl) pushViewUrl('leaks');
           return;
         }
 
-        // Hide leaks view when leaving it
         var vl = document.getElementById('view-leaks');
         if (vl) vl.style.display = 'none';
 
+        // Always skipUrl into original so it does not push /packsim etc paths that 404 on Vercel
         var result = orig.call(this, view, true);
-
-        if (!skipUrl) {
-          try {
-            var path = VIEW_TO_PATH[view] || (view === 'home' ? '/' : '/' + view);
-            if (location.protocol !== 'file:' && location.pathname !== path) {
-              history.pushState({ view: view }, '', path);
-            }
-          } catch (e) {}
-        }
-
+        if (!skipUrl) pushViewUrl(view);
         setActiveSidebar(view);
         return result;
       } catch (err) {
@@ -254,10 +228,12 @@
     }
     if (!view) {
       var seg = (location.pathname.replace(/\/+$/, '') || '/').split('/').filter(Boolean)[0] || '';
-      view = PATH_TO_VIEW[seg] || null;
+      if (seg && seg !== 'index.html') {
+        if (ALIAS[seg]) view = ALIAS[seg];
+        else view = seg;
+      }
     }
-    if (view === 'calculator') view = 'packsim';
-    if (view === 'packs') view = 'market';
+    if (view && ALIAS[view]) view = ALIAS[view];
     return view;
   }
 
@@ -300,6 +276,5 @@
     ensureSwitchView();
     ensureLeaksNavEarly();
     forceWatermark();
-    applyRouteFromLocation();
   }, 900);
 })();
