@@ -4,10 +4,11 @@
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v3) return;
-  window.__bbWinter2026v3 = 1;
+  if (window.__bbWinter2026v4) return;
+  window.__bbWinter2026v4 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
+  var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
 
   var BLIZZARD_ACTIVE = [
     { name: 'Snow Globe', chance: 14.5, rarity: 'Uncommon' },
@@ -52,7 +53,8 @@
   ];
 
   function injectCss() {
-    if (document.getElementById('bb-winter-css')) return;
+    var old = document.getElementById('bb-winter-css');
+    if (old) old.remove();
     var s = document.createElement('style');
     s.id = 'bb-winter-css';
     s.textContent = [
@@ -64,7 +66,12 @@
       '  margin-bottom:14px;',
       '}',
       '#view-home .home-card.bb-home-hero{grid-column:1 / -1;}',
-      '#view-home .home-card.bb-home-tall{grid-row:span 2;min-height:220px;}',
+      '#view-home .home-card.bb-home-tall{',
+      '  grid-row:span 2;',
+      '  min-height:280px;',
+      '  display:flex;',
+      '  flex-direction:column;',
+      '}',
       '#view-home .home-card.bb-home-wide{grid-column:1 / -1;}',
       '#view-home .home-card.bb-home-half{min-height:140px;}',
       '@media (max-width:700px){',
@@ -72,21 +79,24 @@
       '  #view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}',
       '}',
 
-      /* 3D Blizzard pack art */
-      '#view-home .bb-pack-3d-wrap{',
-      '  perspective:700px;',
+      /* Blizzard pack card layout */
+      '#view-home .bb-home-tall .bb-pack-3d-wrap{',
+      '  perspective:900px;',
       '  width:100%;',
+      '  flex:1 1 auto;',
       '  display:flex;',
+      '  align-items:center;',
       '  justify-content:center;',
-      '  margin:10px 0 12px;',
+      '  margin:8px 0 10px;',
+      '  min-height:160px;',
       '}',
       '#view-home .bb-pack-3d{',
-      '  width:120px;',
+      '  width:min(200px, 78%);',
       '  height:auto;',
-      '  max-width:42%;',
+      '  max-width:200px;',
       '  transform-style:preserve-3d;',
       '  transition:transform 0.12s ease-out, filter 0.12s ease-out;',
-      '  filter:drop-shadow(0 10px 18px rgba(0,0,0,0.35));',
+      '  filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));',
       '  will-change:transform;',
       '  cursor:pointer;',
       '  user-select:none;',
@@ -95,8 +105,15 @@
       '#view-home .bb-pack-3d.is-tilting{',
       '  transition:transform 0.05s linear, filter 0.05s linear;',
       '}',
+      '#view-home .bb-home-tall h3{margin-bottom:4px;}',
+      '#view-home .bb-home-tall p{',
+      '  font-size:13px;',
+      '  line-height:1.4;',
+      '  margin:0 0 10px;',
+      '}',
       '@media (max-width:700px){',
-      '  #view-home .bb-pack-3d{width:100px;max-width:38%;}',
+      '  #view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}',
+      '  #view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}',
       '}',
 
       '.pack-blook.is-retired,.pack-blook.is-unobtainable{',
@@ -186,16 +203,19 @@
       var rotX = -dy * 14;
       img.classList.add('is-tilting');
       img.style.transform =
-        'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(1.06)';
+        'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(1.08)';
       img.style.filter =
-        'drop-shadow(' + (dx * 10).toFixed(1) + 'px ' + (8 + dy * 6).toFixed(1) + 'px 18px rgba(0,0,0,0.4))';
+        'drop-shadow(0 0 18px rgba(160,220,255,0.9)) drop-shadow(0 0 36px rgba(90,180,255,0.55)) drop-shadow(' +
+        (dx * 10).toFixed(1) + 'px ' + (10 + dy * 6).toFixed(1) + 'px 22px rgba(0,0,0,0.4))';
     }
 
     function onLeave() {
       img.classList.remove('is-tilting');
       img.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-      img.style.filter = 'drop-shadow(0 10px 18px rgba(0,0,0,0.35))';
+      img.style.filter = GLOW;
     }
+
+    img.style.filter = GLOW;
 
     var target = wrap || img;
     target.addEventListener('mousemove', onMove);
@@ -245,9 +265,8 @@
     var grid = view.querySelector('.home-grid');
     if (!grid) return;
 
-    // Rebuild once for v3 (adds 3D pack art)
-    if (grid.getAttribute('data-bb-winter-layout') !== '3') {
-      grid.setAttribute('data-bb-winter-layout', '3');
+    if (grid.getAttribute('data-bb-winter-layout') !== '4') {
+      grid.setAttribute('data-bb-winter-layout', '4');
       grid.innerHTML =
         '<div class="home-card bb-home-hero">' +
           '<div class="home-card-top">' +
@@ -264,7 +283,7 @@
           '</div>' +
           '<h3>Blizzard drop rates</h3>' +
           '<div class="bb-pack-3d-wrap">' +
-            '<img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="120" height="120">' +
+            '<img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="200" height="200">' +
           '</div>' +
           '<p>12 obtainable blooks right now. Retired chromas stay listed but grayed — not in the current pool.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
