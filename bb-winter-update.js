@@ -1,14 +1,13 @@
 /**
- * Winter 2026 v8 — home + packs + title anim + About team + Ice Elf 3D
+ * Winter 2026 v9 — home + packs + title anim + About team
  * Does NOT restyle sidebar or global chrome. Keeps winter BG/theme.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v8) return;
-  window.__bbWinter2026v8 = 1;
+  if (window.__bbWinter2026v9) return;
+  window.__bbWinter2026v9 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
-  var ICE_ELF_IMG = 'https://ac.blooket.com/marketassets/blooks/iceelf.svg';
   var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
 
   var BLIZZARD_ACTIVE = [
@@ -109,9 +108,6 @@
       '#view-home .bb-pack-3d{width:min(200px,78%);height:auto;max-width:200px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
       '#view-home .bb-pack-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
       '#view-home .bb-home-tall h3{margin-bottom:4px;}',
-      '#view-home .bb-ice-elf-wrap{perspective:900px;width:100%;display:flex;align-items:center;justify-content:center;margin:10px 0 8px;min-height:120px;}',
-      '#view-home .bb-ice-elf-3d{width:min(140px,55%);height:auto;max-width:140px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(120,220,255,0.85)) drop-shadow(0 0 28px rgba(80,180,255,0.5)) drop-shadow(0 10px 16px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
-      '#view-home .bb-ice-elf-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
       '#view-about .about-team{margin-top:14px;}',
       '#view-about .about-team h3{font-family:"Titan One",sans-serif;font-weight:normal;font-size:20px;margin:0 0 10px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.15);}',
       '#view-about .about-member{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.18);}',
@@ -309,13 +305,12 @@
     var grid = view.querySelector('.home-grid');
     if (!grid) return;
 
-    if (grid.getAttribute('data-bb-winter-layout') !== '6') {
-      grid.setAttribute('data-bb-winter-layout', '6');
+    if (grid.getAttribute('data-bb-winter-layout') !== '7') {
+      grid.setAttribute('data-bb-winter-layout', '7');
       grid.innerHTML =
         '<div class="home-card bb-home-hero">' +
           '<div class="home-card-top"><span class="home-card-label">Calculator</span><span class="home-card-badge">Live</span></div>' +
           '<h3>Hunt Ice Elf with the pack calculator</h3>' +
-          '<div class="bb-ice-elf-wrap"><img class="bb-ice-elf-3d" src="' + ICE_ELF_IMG + '" alt="Ice Elf" draggable="false" width="140" height="140"></div>' +
           '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
         '</div>' +
@@ -348,8 +343,6 @@
 
     var packImg = grid.querySelector('.bb-pack-3d');
     if (packImg) wirePack3d(packImg);
-    var iceImg = grid.querySelector('.bb-ice-elf-3d');
-    if (iceImg) wirePack3d(iceImg);
   }
 
   function updateAboutCredits() {
