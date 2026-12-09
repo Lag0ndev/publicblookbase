@@ -1,8 +1,8 @@
-/* Blookbase nav + sidebar fix (Download + Thumbnail removed; Leaks restored) */
+/* Blookbase nav + sidebar fix — Leaks kept, no winter forced theme */
 (function () {
   'use strict';
-  if (window.__bbNavFixV13) return;
-  window.__bbNavFixV13 = 1;
+  if (window.__bbNavFixV14) return;
+  window.__bbNavFixV14 = 1;
 
   function forceCloseSidebar() {
     try {
@@ -51,14 +51,13 @@
   };
 
   function ensureSwitchView() {
-    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV13) return;
+    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV14) return;
     if (typeof window.switchView === 'function') {
       var orig = window.switchView;
       window.switchView = function (view, skipUrl) {
         try {
           forceCloseSidebar();
           if (view === 'download' || view === 'thumbnail' || view === 'thumbnails') view = 'home';
-          // leaks stays as leaks (handled by bb-site-extras)
           if (view === 'packsim' && !skipUrl) {
             try { history.pushState({ view: 'packsim' }, '', '/calculator'); } catch (e) {}
             return orig.call(this, view, true);
@@ -68,7 +67,7 @@
           console.warn('[bb-nav] switchView', err);
         }
       };
-      window.switchView.__bbSafeV13 = 1;
+      window.switchView.__bbSafeV14 = 1;
     }
   }
 
@@ -81,14 +80,6 @@
     ['view-download', 'view-thumbnail'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.remove();
-    });
-    document.querySelectorAll('[data-bb-packsim-nav]').forEach(function (btn) {
-      var li = btn.closest('li');
-      if (li) li.remove();
-      else btn.remove();
-    });
-    document.querySelectorAll('[data-bb-packsim-card]').forEach(function (el) {
-      el.remove();
     });
   }
 
@@ -154,8 +145,8 @@
     loadScript('/bb-calc-online-fix.js?v=blizzard2026', 'data-bb-calc-online');
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
-    loadScript('/bb-winter-update.js?v=6', 'data-bb-winter');
-    loadScript('/bb-site-extras.js?v=2', 'data-bb-site-extras');
+    loadScript('/bb-winter-update.js?v=7', 'data-bb-winter');
+    loadScript('/bb-site-extras.js?v=3', 'data-bb-site-extras');
   }
 
   function forceWatermark() {
@@ -168,6 +159,10 @@
     try {
       var view = null;
       try { view = sessionStorage.getItem('bb_view'); if (view) sessionStorage.removeItem('bb_view'); } catch (e) {}
+      if (!view) {
+        var params = new URLSearchParams(location.search || '');
+        view = params.get('view');
+      }
       if (!view) {
         var seg = (location.pathname.replace(/\/+$/, '') || '/').split('/').filter(Boolean)[0] || '';
         var map = { calculator: 'packsim', market: 'market', packs: 'market', countdown: 'countdown', whatsnew: 'whatsnew', leaks: 'leaks', videos: 'videos', gamemodes: 'gamemodes', banners: 'banners', about: 'about', updates: 'updates', settings: 'settings' };
