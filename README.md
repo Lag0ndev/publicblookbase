@@ -2,9 +2,9 @@
 
 **Blookbase** is a free fan-made website for the educational game **Blooket**. It helps players and teachers track seasons, countdowns, packs, gamemodes, leaks, and update history in one place.
 
-**Live site:** [https://blookbase.vercel.app](https://blookbase.vercel.app)
+**Live site:** [https://b.blookbase.com](https://b.blookbase.com)
 
-> **Not affiliated with, endorsed by, or connected to Blooket or its owners.** All Blooket names, art, and assets belong to their respective owners. This is an independent fan project by [Lag0n](https://www.youtube.com/@Lag0n4/).
+> **Not affiliated with, endorsed by, or connected to Blooket or its owners.** All Blooket names, art, and assets belong to their respective owners. This is an fan project by [BlookTools](https://blooktools.com). (previously only had one owner, Lag0n.)
 
 ## What is Blookbase?
 
@@ -32,7 +32,7 @@ Blooket is a classroom quiz game with collectible characters called **Blooks**, 
 
 ## Tech
 
-- Static front end (HTML / CSS / JS), hosted on [Vercel](https://vercel.com)
+- Static front end (HTML / CSS / JS), hosted on GitHub Pages.
 - Optional Firebase for public chat (locked down with Firestore security rules)
 - GitHub Actions probes Blooket CDN assets about every **5 minutes** (GitHub's minimum schedule interval) and updates `data/last-check.json`
 
@@ -58,4 +58,4 @@ Blookbase is **fan-made and unofficial**. It is not a Blooket product. Game data
 
 ---
 
-Made by **[Lag0n](https://www.youtube.com/@Lag0n4/)** · Repo: [Lag0ndev/blookbase](https://github.com/Lag0ndev/blookbase)
+Made by **Team BlookTools** · Repo: [Lag0ndev/blookbase](https://github.com/Lag0ndev/blookbase)
