@@ -1,8 +1,8 @@
-/* Blookbase nav + sidebar fix — Leaks kept, no winter forced theme */
+/* Blookbase nav V15 — Leaks always present + load site-extras v4 */
 (function () {
   'use strict';
-  if (window.__bbNavFixV14) return;
-  window.__bbNavFixV14 = 1;
+  if (window.__bbNavFixV15) return;
+  window.__bbNavFixV15 = 1;
 
   function forceCloseSidebar() {
     try {
@@ -51,7 +51,7 @@
   };
 
   function ensureSwitchView() {
-    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV14) return;
+    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV15) return;
     if (typeof window.switchView === 'function') {
       var orig = window.switchView;
       window.switchView = function (view, skipUrl) {
@@ -67,7 +67,7 @@
           console.warn('[bb-nav] switchView', err);
         }
       };
-      window.switchView.__bbSafeV14 = 1;
+      window.switchView.__bbSafeV15 = 1;
     }
   }
 
@@ -81,6 +81,24 @@
       var el = document.getElementById(id);
       if (el) el.remove();
     });
+  }
+
+  /** Hard guarantee Leaks appears in the sidebar */
+  function ensureLeaksNavEarly() {
+    if (document.querySelector('[data-view="leaks"]')) return;
+    var whats = document.querySelector('[data-view="whatsnew"]');
+    if (!whats) return;
+    var parentLi = whats.closest('li') || whats.parentElement;
+    var navParent = parentLi ? parentLi.parentElement : null;
+    if (!navParent) return;
+    var li = document.createElement('li');
+    li.innerHTML =
+      '<button type="button" class="sidebar-link" data-view="leaks" onclick="switchView(\'leaks\')">' +
+      '<span class="sidebar-listIcon"><i class="fas fa-user-secret"></i></span>' +
+      '<span class="sidebar-text">Leaks</span>' +
+      '</button>';
+    if (parentLi.nextSibling) navParent.insertBefore(li, parentLi.nextSibling);
+    else navParent.appendChild(li);
   }
 
   function wireOverlay() {
@@ -146,7 +164,7 @@
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
     loadScript('/bb-winter-update.js?v=7', 'data-bb-winter');
-    loadScript('/bb-site-extras.js?v=3', 'data-bb-site-extras');
+    loadScript('/bb-site-extras.js?v=4', 'data-bb-site-extras');
   }
 
   function forceWatermark() {
@@ -182,12 +200,14 @@
     wireMenuBtn();
     wireEscape();
     removeExtraNav();
+    ensureLeaksNavEarly();
     loadFixes();
     forceWatermark();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  setTimeout(boot, 300);
-  setTimeout(function () { boot(); forceWatermark(); }, 1200);
+  setTimeout(boot, 200);
+  setTimeout(function () { boot(); forceWatermark(); ensureLeaksNavEarly(); }, 800);
+  setTimeout(ensureLeaksNavEarly, 2000);
 })();

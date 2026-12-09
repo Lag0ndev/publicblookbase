@@ -1,11 +1,10 @@
 /**
- * Site extras v3: leaks SPA, default classic theme, GitHub updates + go-back,
- * Fish Tank Trouble + Bazaar media, clean Leaks nav (no New badge).
+ * Site extras v4: Blooktools themes (winter default), soft buttons, Leaks nav hard-fix
  */
 (function () {
   'use strict';
-  if (window.__bbSiteExtrasV3) return;
-  window.__bbSiteExtrasV3 = 1;
+  if (window.__bbSiteExtrasV4) return;
+  window.__bbSiteExtrasV4 = 1;
 
   var FISH_IMG = '/assets/fish-tank.jpg';
   var BAZAAR_VID = '/assets/twilight-bazaar.mp4';
@@ -22,19 +21,89 @@
     { name: 'stickHammer', url: 'https://ac.blooket.com/solo-games/0969f4fc3b776cf7a68e0dfcb8d3c99c172509b4/_next/static/media/stickHammer.637d91e6.ogg' }
   ];
 
-  function forceDefaultTheme() {
+  /* Blooktools-style background themes */
+  var BT_THEMES = [
+    { key: 'winter', name: 'Winter', bgTop: '#A4F4FF', bgMid: '#8ECFF0', bgBottom: '#75A5C3', angle: 160, accent: '#96CEFE', accentDark: '#6C80BE' },
+    { key: 'christmas', name: 'Christmas', bgTop: '#4e9a51', bgMid: '#3d7b42', bgBottom: '#2f5e34', angle: 170, accent: '#C9001C', accentDark: '#1FB34F' },
+    { key: 'ice', name: 'Ice', bgTop: '#E0F7FA', bgMid: '#B2EBF2', bgBottom: '#81D4FA', angle: 155, accent: '#A0E9FD', accentDark: '#0288D1' },
+    { key: 'space', name: 'Space', bgTop: '#1F2833', bgMid: '#0B0C10', bgBottom: '#0a0a14', angle: 150, accent: '#9370DB', accentDark: '#4B0082' },
+    { key: 'autumn', name: 'Autumn', bgTop: '#DFA628', bgMid: '#C16A19', bgBottom: '#AD3B2D', angle: 145, accent: '#D8284D', accentDark: '#8B2500' },
+    { key: 'summer', name: 'Summer', bgTop: '#89CDDA', bgMid: '#72D6E4', bgBottom: '#FBDCA5', angle: 160, accent: '#D8A93F', accentDark: '#B8860B' },
+    { key: 'peach', name: 'Peach', bgTop: '#FFEACD', bgMid: '#FFDAC1', bgBottom: '#FFADAD', angle: 150, accent: '#FFADAD', accentDark: '#E07A7A' },
+    { key: 'coral', name: 'Coral', bgTop: '#FF6B6B', bgMid: '#FF8E72', bgBottom: '#FFA07A', angle: 145, accent: '#FF5252', accentDark: '#C62828' }
+  ];
+
+  function injectBtThemes() {
+    if (typeof siteThemes === 'undefined' || !Array.isArray(siteThemes)) return;
+    BT_THEMES.forEach(function (t) {
+      if (!siteThemes.some(function (s) { return s.key === t.key; })) {
+        // insert before custom
+        var idx = siteThemes.findIndex(function (s) { return s.key === 'custom'; });
+        if (idx >= 0) siteThemes.splice(idx, 0, t);
+        else siteThemes.push(t);
+      }
+    });
+  }
+
+  function forceWinterDefault() {
     try {
+      var key = null;
+      try { key = localStorage.getItem('blookbase_theme'); } catch (e) {}
+      // First visit or classic -> switch to winter as new default
+      if (!key || key === 'classic') {
+        try { localStorage.setItem('blookbase_theme', 'winter'); } catch (e) {}
+        key = 'winter';
+      }
       if (typeof setSiteTheme === 'function') {
-        var key = null;
-        try { key = localStorage.getItem('blookbase_theme'); } catch (e) {}
-        if (!key) setSiteTheme('classic');
-        else if (typeof applySiteTheme === 'function' && typeof currentView !== 'undefined' && currentView !== 'countdown') {
-          applySiteTheme();
-        }
-      } else if (typeof applySiteTheme === 'function') {
-        applySiteTheme();
+        setSiteTheme(key);
+      } else if (typeof currentThemeKey !== 'undefined') {
+        currentThemeKey = key;
+        if (typeof applySiteTheme === 'function') applySiteTheme();
       }
     } catch (e) {}
+  }
+
+  function injectButtonCss() {
+    if (document.getElementById('bb-bt-btn-css')) return;
+    var s = document.createElement('style');
+    s.id = 'bb-bt-btn-css';
+    s.textContent = [
+      '/* Soft Blooket / Blooktools style buttons */',
+      '.home-card-btn, .home-banner-btn, #view-home button.home-card-btn, #view-home .home-banner-btn {',
+      '  font-family: Nunito, sans-serif !important;',
+      '  font-weight: 900 !important;',
+      '  font-size: 14px !important;',
+      '  padding: 12px 22px !important;',
+      '  border-radius: 999px !important;',
+      '  border: 3px solid rgba(255,255,255,0.95) !important;',
+      '  background: #ffffff !important;',
+      '  color: #2b5ea7 !important;',
+      '  box-shadow: 0 4px 0 rgba(0,0,0,0.12), 0 8px 18px rgba(0,0,0,0.12) !important;',
+      '  cursor: pointer !important;',
+      '  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;',
+      '  text-shadow: none !important;',
+      '}',
+      '.home-card-btn:hover, .home-banner-btn:hover {',
+      '  transform: translateY(-2px) !important;',
+      '  filter: brightness(1.04) !important;',
+      '  box-shadow: 0 6px 0 rgba(0,0,0,0.12), 0 12px 22px rgba(0,0,0,0.14) !important;',
+      '}',
+      '.home-card-btn:active, .home-banner-btn:active {',
+      '  transform: translateY(1px) !important;',
+      '  box-shadow: 0 2px 0 rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.1) !important;',
+      '}',
+      '/* Theme cards in settings */',
+      '.theme-card {',
+      '  border-radius: 14px !important;',
+      '  border: 3px solid rgba(255,255,255,0.35) !important;',
+      '  overflow: hidden;',
+      '}',
+      '.theme-card.active {',
+      '  border-color: #fff !important;',
+      '  box-shadow: 0 0 0 3px rgba(255,255,255,0.45);',
+      '}'
+    ].join('\n');
+    document.head.appendChild(s);
   }
 
   function fixCountdowns() {
@@ -67,9 +136,7 @@
         p.target = new Date('2027-09-14T17:00:00-05:00');
       }
     });
-    try {
-      if (typeof updateCountdown === 'function') updateCountdown();
-    } catch (e) {}
+    try { if (typeof updateCountdown === 'function') updateCountdown(); } catch (e) {}
   }
 
   function injectThemesSettings() {
@@ -80,7 +147,7 @@
     sec.id = 'bb-themes-section';
     sec.innerHTML =
       '<h3>Themes <span class="home-card-badge" style="display:inline-block;margin-left:8px;">New</span></h3>' +
-      '<p class="settings-hint">Pick a site color theme. Default is Classic.</p>' +
+      '<p class="settings-hint">Background themes (Blooktools-style). Default is Winter.</p>' +
       '<div class="theme-grid" id="theme-grid"></div>' +
       '<div id="custom-theme-panel" style="display:none;margin-top:14px;">' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
@@ -108,29 +175,40 @@
   }
 
   function ensureLeaksNav() {
+    // Always normalize / recreate Leaks link in the main nav list
     var existing = document.querySelector('[data-view="leaks"]');
     if (existing) {
-      // Normalize UI to match other sidebar links; strip New badge
       existing.classList.add('sidebar-link');
       existing.innerHTML =
         '<span class="sidebar-listIcon"><i class="fas fa-user-secret"></i></span>' +
         '<span class="sidebar-text">Leaks</span>';
       existing.setAttribute('onclick', "switchView('leaks')");
+      existing.removeAttribute('title');
       return;
     }
+
     var whats = document.querySelector('[data-view="whatsnew"]');
-    if (!whats) return;
-    var parentLi = whats.closest('li') || whats.parentElement;
+    var countdown = document.querySelector('[data-view="countdown"]');
+    var anchor = whats || countdown;
+    if (!anchor) return;
+
+    var parentLi = anchor.closest('li') || anchor.parentElement;
     var navParent = parentLi ? parentLi.parentElement : null;
     if (!navParent) return;
+
     var li = document.createElement('li');
     li.innerHTML =
-      '<button class="sidebar-link" data-view="leaks" onclick="switchView(\'leaks\')">' +
+      '<button type="button" class="sidebar-link" data-view="leaks" onclick="switchView(\'leaks\')">' +
       '<span class="sidebar-listIcon"><i class="fas fa-user-secret"></i></span>' +
       '<span class="sidebar-text">Leaks</span>' +
       '</button>';
-    if (parentLi.nextSibling) navParent.insertBefore(li, parentLi.nextSibling);
-    else navParent.appendChild(li);
+
+    if (whats && parentLi) {
+      if (parentLi.nextSibling) navParent.insertBefore(li, parentLi.nextSibling);
+      else navParent.appendChild(li);
+    } else {
+      navParent.appendChild(li);
+    }
   }
 
   function audioListHtml() {
@@ -146,7 +224,7 @@
 
   function ensureLeaksView() {
     var view = document.getElementById('view-leaks');
-    if (view && view.getAttribute('data-bb-leaks') === '3') return;
+    if (view && view.getAttribute('data-bb-leaks') === '4') return;
     if (view) view.remove();
 
     var settings = document.getElementById('view-settings');
@@ -155,7 +233,7 @@
     view = document.createElement('div');
     view.className = 'main-content';
     view.id = 'view-leaks';
-    view.setAttribute('data-bb-leaks', '3');
+    view.setAttribute('data-bb-leaks', '4');
     view.style.display = 'none';
     view.innerHTML =
       '<h1 class="header-title">Leaks</h1>' +
@@ -165,7 +243,8 @@
           '<p style="font-weight:700;margin:0 0 14px;line-height:1.55;opacity:0.95;">' +
           '<b>Leaked gamemode</b> — underwater tank with shop items, coins, and <b>Feed Fish</b>. Not released yet.</p>' +
           '<div style="border-radius:12px;overflow:hidden;border:3px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.2);margin-bottom:12px;">' +
-            '<img src="' + FISH_IMG + '" alt="Fish Tank Trouble leaked gamemode" style="width:100%;height:auto;display:block;" loading="lazy">' +
+            '<img src="' + FISH_IMG + '" alt="Fish Tank Trouble leaked gamemode" style="width:100%;height:auto;display:block;" loading="lazy" ' +
+            'onerror="this.style.display=\'none\'">' +
           '</div>' +
           '<h3 style="margin-top:18px;">Audio assets (leaked)</h3>' +
           '<p style="font-weight:700;opacity:0.9;margin:0 0 8px;">From the solo-games build:</p>' +
@@ -196,7 +275,7 @@
 
   function patchSwitchViewForLeaks() {
     if (typeof window.switchView !== 'function') return;
-    if (window.switchView.__bbLeaksOkV3) return;
+    if (window.switchView.__bbLeaksOkV4) return;
     var orig = window.switchView;
     window.switchView = function (view, skipUrl) {
       if (view === 'leaks') {
@@ -210,7 +289,7 @@
       }
       return orig.call(this, view, skipUrl);
     };
-    window.switchView.__bbLeaksOkV3 = 1;
+    window.switchView.__bbLeaksOkV4 = 1;
   }
 
   function handleLeaksDeepLink() {
@@ -242,7 +321,7 @@
         '<span class="home-card-badge">New</span>' +
       '</div>' +
       '<h3>Themes</h3>' +
-      '<p>Color themes in Settings — Classic is the default.</p>' +
+      '<p>Blooktools-style backgrounds — Winter is the default.</p>' +
       '<button class="home-card-btn" onclick="switchView(\'settings\')">Open Themes →</button>';
     grid.appendChild(card);
   }
@@ -271,12 +350,10 @@
     } catch (e) { return iso; }
   }
 
-  window goBackToCommit(sha) {
-    // Exact tree at this commit via jsDelivr (static files as of that SHA)
+  window.bbGoBackToCommit = function (sha) {
     var url = 'https://cdn.jsdelivr.net/gh/Lag0ndev/publicblookbase@' + sha + '/index.html';
     window.open(url, '_blank', 'noopener');
-  }
-  window.bbGoBackToCommit = goBackToCommit;
+  };
 
   function renderGitHubUpdates() {
     var list = document.getElementById('updates-list');
@@ -289,7 +366,7 @@
     note.innerHTML =
       '<div class="updates-header"><span class="updates-version">GitHub</span><span class="updates-date">Live</span></div>' +
       '<div class="updates-title">Repository history</div>' +
-      '<p style="font-weight:700;opacity:0.9;margin:8px 0 0;">Every push to <b>publicblookbase</b>. Use <b>Go back</b> to open the site files exactly as they were at that commit (jsDelivr snapshot).</p>';
+      '<p style="font-weight:700;opacity:0.9;margin:8px 0 0;">Every push to <b>publicblookbase</b>. <b>Go back</b> opens that commit snapshot.</p>';
     list.insertBefore(note, list.firstChild);
 
     var host = document.createElement('div');
@@ -317,11 +394,8 @@
                 '<span class="updates-date">' + formatCommitDate(date) + '</span>' +
               '</div>' +
               '<div class="updates-title">' + msg.replace(/</g, '&lt;') + '</div>' +
-              '<ul>' +
-                '<li><a href="' + url + '" target="_blank" rel="noopener" style="color:#fff;font-weight:800;text-decoration:underline;">View commit on GitHub</a></li>' +
-              '</ul>' +
-              '<button type="button" class="home-card-btn" style="margin-top:10px;" ' +
-                'onclick="bbGoBackToCommit(\'' + sha + '\')">Go back to this version</button>' +
+              '<ul><li><a href="' + url + '" target="_blank" rel="noopener" style="color:#fff;font-weight:800;text-decoration:underline;">View commit on GitHub</a></li></ul>' +
+              '<button type="button" class="home-card-btn" style="margin-top:10px;" onclick="bbGoBackToCommit(\'' + sha + '\')">Go back to this version</button>' +
             '</div>'
           );
         }).join('');
@@ -332,7 +406,9 @@
   }
 
   function boot() {
-    forceDefaultTheme();
+    injectBtThemes();
+    forceWinterDefault();
+    injectButtonCss();
     fixCountdowns();
     injectThemesSettings();
     fixSidebarSettings();
@@ -347,6 +423,7 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  setTimeout(boot, 400);
-  setTimeout(boot, 1500);
+  setTimeout(boot, 300);
+  setTimeout(boot, 1000);
+  setTimeout(boot, 2500);
 })();
