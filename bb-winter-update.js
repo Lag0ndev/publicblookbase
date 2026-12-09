@@ -1,13 +1,11 @@
 /**
- * Winter 2026 UI + pack data fix
- * - Home banner: Blizzard / winter theme
- * - Blizzard pack: current 12 blooks + retired chromas grayed (still clickable)
- * - Autumn pack: 2026 rates (Pumpkin Spice Latte, Scarecrow)
+ * Winter 2026 — home content + pack data only
+ * Does NOT restyle sidebar or global chrome.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026) return;
-  window.__bbWinter2026 = 1;
+  if (window.__bbWinter2026v2) return;
+  window.__bbWinter2026v2 = 1;
 
   var BLIZZARD_ACTIVE = [
     { name: 'Snow Globe', chance: 14.5, rarity: 'Uncommon' },
@@ -24,7 +22,6 @@
     { name: 'Ice Elf', chance: 0.05, rarity: 'Chroma' }
   ];
 
-  // Retired / not currently obtainable from the pack (still listed, grayed)
   var BLIZZARD_RETIRED = [
     { name: 'Peppermint Bark', chance: null, rarity: 'Chroma', retired: true },
     { name: 'Chilly Chameleon', chance: null, rarity: 'Chroma', retired: true },
@@ -57,83 +54,54 @@
     var s = document.createElement('style');
     s.id = 'bb-winter-css';
     s.textContent = [
-      /* Winter home theme */
-      'body.bb-winter{',
-      '  --bg-top:#1a6bb5;--bg-bottom:#0b3d6e;',
-      '  background:linear-gradient(180deg,#1a6bb5 0%,#0b3d6e 55%,#062844 100%)!important;',
+      '#view-home .home-wrap{max-width:960px;}',
+      '#view-home .home-grid{',
+      '  display:grid;',
+      '  grid-template-columns:1.35fr 1fr;',
+      '  gap:14px;',
+      '  margin-bottom:14px;',
       '}',
-      'body.bb-winter::before{',
-      '  content:"";pointer-events:none;position:fixed;inset:0;z-index:0;',
-      '  background-image:radial-gradient(2px 2px at 20% 30%,rgba(255,255,255,0.55) 50%,transparent 51%),',
-      '  radial-gradient(1.5px 1.5px at 70% 20%,rgba(255,255,255,0.45) 50%,transparent 51%),',
-      '  radial-gradient(2px 2px at 40% 80%,rgba(255,255,255,0.4) 50%,transparent 51%),',
-      '  radial-gradient(1px 1px at 85% 60%,rgba(255,255,255,0.5) 50%,transparent 51%),',
-      '  radial-gradient(1.5px 1.5px at 10% 70%,rgba(255,255,255,0.35) 50%,transparent 51%);',
-      '  opacity:0.55;animation:bbSnow 18s linear infinite;',
+      '#view-home .home-card.bb-home-hero{grid-column:1 / -1;}',
+      '#view-home .home-card.bb-home-tall{grid-row:span 2;min-height:220px;}',
+      '#view-home .home-card.bb-home-wide{grid-column:1 / -1;}',
+      '#view-home .home-card.bb-home-half{min-height:140px;}',
+      '@media (max-width:700px){',
+      '  #view-home .home-grid{grid-template-columns:1fr;}',
+      '  #view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}',
       '}',
-      '@keyframes bbSnow{0%{transform:translateY(0)}100%{transform:translateY(40px)}}',
-      'body.bb-winter .main-content,body.bb-winter #sidebar{position:relative;z-index:1;}',
-      'body.bb-winter .home-banner{',
-      '  background:linear-gradient(135deg,rgba(12,60,110,0.92),rgba(30,110,180,0.88))!important;',
-      '  border:3px solid rgba(180,220,255,0.35)!important;',
-      '  box-shadow:0 12px 40px rgba(0,40,80,0.35)!important;',
-      '}',
-      'body.bb-winter .home-banner-label{color:#b8e0ff!important;letter-spacing:0.6px;}',
-      'body.bb-winter .home-banner-btn{',
-      '  background:linear-gradient(180deg,#7ec8ff,#3a9de0)!important;color:#062844!important;',
-      '  border:none!important;font-weight:900!important;',
-      '}',
-      'body.bb-winter .home-card{',
-      '  background:rgba(8,40,75,0.55)!important;border:2px solid rgba(160,210,255,0.22)!important;',
-      '  backdrop-filter:blur(8px);',
-      '}',
-      'body.bb-winter .header-title{text-shadow:0 2px 12px rgba(0,40,90,0.45);}',
-      'body.bb-winter #sidebar{',
-      '  background:linear-gradient(180deg,rgba(10,50,95,0.97),rgba(6,30,55,0.98))!important;',
-      '}',
-
-      /* Retired / unobtainable from current pack — grayed but clickable */
-      '.pack-blook.is-retired, .pack-blook.is-unobtainable{',
+      '.pack-blook.is-retired,.pack-blook.is-unobtainable{',
       '  opacity:0.48;filter:grayscale(0.92) brightness(0.92);',
       '  position:relative;cursor:pointer!important;',
       '}',
-      '.pack-blook.is-retired:hover, .pack-blook.is-unobtainable:hover{',
-      '  opacity:0.85;filter:grayscale(0.35) brightness(1);',
-      '  transform:scale(1.03);',
+      '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{',
+      '  opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);',
       '}',
-      '.pack-blook.is-retired::after, .pack-blook.is-unobtainable::after{',
+      '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{',
       '  content:"Retired";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);',
       '  font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;',
       '  background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;',
       '  pointer-events:none;',
-      '}',
-      '.pack-blook.is-retired .chance, .pack-blook.is-unobtainable .chance{',
-      '  opacity:0.7;',
-      '}',
-      '.bb-shop-tag.bb-live{background:rgba(80,180,255,0.25)!important;border-color:rgba(140,210,255,0.5)!important;}'
+      '}'
     ].join('\n');
     document.head.appendChild(s);
   }
 
   function patchMarketPacks() {
     if (typeof marketPacks === 'undefined' || !Array.isArray(marketPacks)) return false;
-    var changed = false;
     marketPacks.forEach(function (p) {
       if (!p || !p.name) return;
       if (p.name === 'Blizzard' || p.name === 'Blizzard Pack') {
         p.blooks = BLIZZARD_ACTIVE.concat(BLIZZARD_RETIRED);
         p.about = p.about || 'Seasonal winter pack for Blooket Holidays. Ice Elf is the current Chroma (0.05%). Retired chromas are grayed out — not obtainable from the pack right now.';
         p.year = p.year || '2026';
-        changed = true;
       }
       if (p.name === 'Autumn' || p.name === 'Autumn Pack') {
         p.blooks = AUTUMN_2026.slice();
         p.about = p.about || 'Seasonal Autumn pack (2026). Pumpkin Spice Latte is the Chroma. Goldfinch is retired.';
         p.year = p.year || '2026';
-        changed = true;
       }
     });
-    return changed;
+    return true;
   }
 
   function markRetiredInModal() {
@@ -143,9 +111,8 @@
       var title = el.getAttribute('title') || '';
       var chanceEl = el.querySelector('.chance');
       var chanceText = chanceEl ? (chanceEl.textContent || '') : '';
-      var isEvent = /Event/i.test(title) || /Event/i.test(chanceText) || title.indexOf('· Event') !== -1;
-      // null chance from onclick: openBlookDetail(..., null, ...)
       var oc = el.getAttribute('onclick') || '';
+      var isEvent = /Event/i.test(title) || /Event/i.test(chanceText);
       var nullChance = /,\s*null\s*,/.test(oc);
       if (isEvent || nullChance) {
         el.classList.add('is-retired');
@@ -170,66 +137,100 @@
     window.openPackModal.__bbWinter = 1;
   }
 
-  function winterHome() {
-    document.body.classList.add('bb-winter');
-    var banner = document.querySelector('.home-banner');
-    if (!banner) return;
-    if (banner.getAttribute('data-bb-winter') === '1') return;
-    banner.setAttribute('data-bb-winter', '1');
+  function updateHomeContent() {
+    var view = document.getElementById('view-home');
+    if (!view) return;
 
-    var logo = banner.querySelector('.home-banner-logo');
-    if (logo) {
-      logo.src = 'https://ac.blooket.com/marketassets/blooks/santaclaus.svg';
-      logo.alt = 'Blizzard Pack';
-      logo.onerror = function () {
-        this.src = 'https://ac.blooket.com/marketassets/blooks/snowman.svg';
-      };
-    }
-    var label = banner.querySelector('.home-banner-label');
-    if (label) label.textContent = 'Blooket Holidays · LIVE';
-    var h2 = banner.querySelector('h2');
-    if (h2) h2.textContent = 'Blizzard Pack is LIVE!';
-    var p = banner.querySelector('p');
-    if (p) {
-      p.innerHTML = 'Winter is here — <b>Blizzard Pack</b> is in the Market with 12 blooks, including <b>Santa Claus</b> (1%) and <b>Ice Elf</b> (Chroma 0.05%). Open Countdown for timers.';
-    }
-    var btn = banner.querySelector('.home-banner-btn');
-    if (btn) {
-      btn.textContent = 'Open Packs →';
-      btn.setAttribute('onclick', "switchView('market')");
-    }
+    document.body.classList.remove('bb-winter');
 
     var title = document.getElementById('home-title');
-    if (title) title.textContent = 'Welcome To Blookbase · Winter';
+    if (title) title.textContent = 'Welcome To Blookbase';
 
-    // Featured card → Blizzard / calculator
-    var ft = document.getElementById('home-featured-title');
-    var fl = document.getElementById('home-featured-label');
-    if (fl) fl.textContent = 'Winter';
-    if (ft) ft.textContent = 'Hunt Ice Elf & Santa';
-    var fp = document.querySelector('#home-featured-card p');
-    if (fp) fp.textContent = 'Blizzard Pack odds: Santa Claus at 1%, Ice Elf Chroma at 0.05%. Run the calculator with resell loops.';
-    var fb = document.querySelector('#home-featured-card .home-card-btn');
-    if (fb) {
-      fb.textContent = 'Open Calculator →';
-      fb.setAttribute('onclick', "switchView('packsim')");
+    var banner = view.querySelector('.home-banner');
+    if (banner && banner.getAttribute('data-bb-winter') !== '2') {
+      banner.setAttribute('data-bb-winter', '2');
+      var logo = banner.querySelector('.home-banner-logo');
+      if (logo) {
+        logo.src = 'https://ac.blooket.com/marketassets/blooks/santaclaus.svg';
+        logo.alt = 'Blizzard Pack';
+        logo.onerror = function () {
+          this.onerror = null;
+          this.src = 'https://ac.blooket.com/marketassets/blooks/snowman.svg';
+        };
+      }
+      var label = banner.querySelector('.home-banner-label');
+      if (label) label.textContent = 'Blooket Holidays · LIVE';
+      var h2 = banner.querySelector('h2');
+      if (h2) h2.textContent = 'Blizzard Pack is LIVE!';
+      var p = banner.querySelector('p');
+      if (p) {
+        p.textContent = 'Winter is here — Blizzard Pack is in the Market with 12 blooks. Santa Claus at 1%, Ice Elf Chroma at 0.05%.';
+      }
+      var btn = banner.querySelector('.home-banner-btn');
+      if (btn) {
+        btn.textContent = 'Open Packs →';
+        btn.setAttribute('onclick', "switchView('market')");
+      }
     }
+
+    var grid = view.querySelector('.home-grid');
+    if (!grid || grid.getAttribute('data-bb-winter-layout') === '2') return;
+    grid.setAttribute('data-bb-winter-layout', '2');
+
+    grid.innerHTML =
+      '<div class="home-card bb-home-hero">' +
+        '<div class="home-card-top">' +
+          '<span class="home-card-label">Calculator</span>' +
+          '<span class="home-card-badge">Live</span>' +
+        '</div>' +
+        '<h3>Hunt Ice Elf with the pack calculator</h3>' +
+        '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
+        '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
+      '</div>' +
+      '<div class="home-card bb-home-tall">' +
+        '<div class="home-card-top">' +
+          '<span class="home-card-label">Packs</span>' +
+        '</div>' +
+        '<h3>Blizzard drop rates</h3>' +
+        '<p>12 obtainable blooks right now. Retired chromas stay listed but grayed — not in the current pool.</p>' +
+        '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
+      '</div>' +
+      '<div class="home-card bb-home-half">' +
+        '<div class="home-card-top">' +
+          '<span class="home-card-label">Countdown</span>' +
+        '</div>' +
+        '<h3>Holiday timers</h3>' +
+        '<p>See when Blizzard ends and what is next on the season clock.</p>' +
+        '<button class="home-card-btn" onclick="switchView(\'countdown\')">Open Countdown →</button>' +
+      '</div>' +
+      '<div class="home-card bb-home-half">' +
+        '<div class="home-card-top">' +
+          '<span class="home-card-label">What\'s New</span>' +
+        '</div>' +
+        '<h3>Winter update</h3>' +
+        '<p>Blizzard reveal and notes for Blooket Holidays 2026.</p>' +
+        '<button class="home-card-btn" onclick="switchView(\'whatsnew\')">See What\'s New →</button>' +
+      '</div>' +
+      '<div class="home-card bb-home-wide">' +
+        '<div class="home-card-top">' +
+          '<span class="home-card-label">Videos</span>' +
+        '</div>' +
+        '<h3>Blizzard Pack on YouTube</h3>' +
+        '<p>Openings, lives, and the pack reveal — including the Winter drop video.</p>' +
+        '<button class="home-card-btn" onclick="switchView(\'videos\')">Watch Videos →</button>' +
+      '</div>';
   }
 
   function refreshMarketIfOpen() {
-    if (typeof renderMarket === 'function') {
-      try { renderMarket(); } catch (e) {}
-    }
-    if (typeof renderPacks === 'function') {
-      try { renderPacks(); } catch (e) {}
-    }
+    try { if (typeof renderMarket === 'function') renderMarket(); } catch (e) {}
+    try { if (typeof renderPacks === 'function') renderPacks(); } catch (e) {}
   }
 
   function boot() {
     injectCss();
     patchMarketPacks();
     patchOpenPackModal();
-    winterHome();
+    updateHomeContent();
     refreshMarketIfOpen();
   }
 
@@ -239,6 +240,6 @@
   setTimeout(function () {
     patchMarketPacks();
     patchOpenPackModal();
-    winterHome();
+    updateHomeContent();
   }, 1500);
 })();
