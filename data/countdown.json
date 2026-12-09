@@ -1,21 +1,29 @@
 {
-  "lastUpdated": "2026-10-01",
+  "lastUpdated": "2026-12-08",
   "events": [
-    {
-      "id": "spooky-2026",
-      "name": "Spooky Pack",
-      "start": "2026-09-30",
-      "end": "2026-11-01",
-      "status": "live",
-      "notes": "LIVE NOW in Market. 14 blooks incl. Goo Monster (Epic 1.65%) and Spooky Moth (Chroma 0.05%). End date estimated from prior Halloween windows - not confirmed by Blooket."
-    },
     {
       "id": "blizzard-2026",
       "name": "Blizzard Pack",
       "start": "2026-12-01",
       "end": "2027-01-05",
-      "status": "upcoming",
-      "notes": "Typical winter holiday window. Not confirmed - estimated on previous data."
+      "status": "live",
+      "notes": "LIVE NOW in Market for Blooket Holidays. 12 blooks including Santa Claus (Legendary 1%) and Ice Elf (Chroma 0.05%). End date estimated from prior holiday windows."
+    },
+    {
+      "id": "spooky-2026",
+      "name": "Spooky Pack",
+      "start": "2026-09-30",
+      "end": "2026-11-04",
+      "status": "ended",
+      "notes": "Ended when Autumn Event started."
+    },
+    {
+      "id": "autumn-2026",
+      "name": "Autumn Pack",
+      "start": "2026-11-04",
+      "end": "2026-12-01",
+      "status": "ended",
+      "notes": "Ended before Blizzard Pack opened. 11 blooks including Turkey (Legendary 1%) and Pumpkin Spice Latte (Chroma 0.05%)."
     }
   ]
 }
