@@ -1,8 +1,8 @@
-/* Blookbase nav V16 */
+/* Blookbase nav V17 — Leaks + site-extras v6 (media live) */
 (function () {
   'use strict';
-  if (window.__bbNavFixV16) return;
-  window.__bbNavFixV16 = 1;
+  if (window.__bbNavFixV17) return;
+  window.__bbNavFixV17 = 1;
   function forceCloseSidebar() {
     try {
       var sidebar = document.getElementById('sidebar');
@@ -46,7 +46,7 @@
     else forceOpenSidebar();
   };
   function ensureSwitchView() {
-    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV16) return;
+    if (typeof window.switchView === 'function' && window.switchView.__bbSafeV17) return;
     if (typeof window.switchView === 'function') {
       var orig = window.switchView;
       window.switchView = function (view, skipUrl) {
@@ -60,7 +60,7 @@
           return orig.call(this, view, skipUrl);
         } catch (err) { console.warn('[bb-nav] switchView', err); }
       };
-      window.switchView.__bbSafeV16 = 1;
+      window.switchView.__bbSafeV17 = 1;
     }
   }
   function removeExtraNav() {
@@ -117,7 +117,7 @@
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
     loadScript('/bb-winter-update.js?v=7', 'data-bb-winter');
-    loadScript('/bb-site-extras.js?v=5', 'data-bb-site-extras');
+    loadScript('/bb-site-extras.js?v=6', 'data-bb-site-extras');
   }
   function forceWatermark() {
     document.querySelectorAll('.watermark').forEach(function (el) { el.textContent = 'Lag0n'; });
