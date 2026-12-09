@@ -7,6 +7,16 @@
   window.__bbSiteExtrasV2 = 1;
 
   var FISH_IMG = '/assets/fish-tank-trouble.jpg';
+
+  function loadFishImg(cb) {
+    fetch('/assets/fish-tank-trouble.b64').then(function(r){return r.text();}).then(function(t){
+      if (!t || t.indexOf('PLACEHOLDER') === 0) return;
+      FISH_IMG = 'data:image/jpeg;base64,' + t.trim();
+      if (cb) cb();
+      document.querySelectorAll('img[alt="Fish Tank Trouble leaked gamemode"]').forEach(function(img){ img.src = FISH_IMG; });
+    }).catch(function(){});
+  }
+
   var FISH_AUDIO = [
     { name: 'backgroundLoop', url: 'https://ac.blooket.com/solo-games/0969f4fc3b776cf7a68e0dfcb8d3c99c172509b4/_next/static/media/backgroundLoop.fb4d749e.ogg' },
     { name: 'buyFish', url: 'https://ac.blooket.com/solo-games/0969f4fc3b776cf7a68e0dfcb8d3c99c172509b4/_next/static/media/buyFish.01f3a7ac.ogg' },
@@ -170,7 +180,7 @@
           '<h3>🛒 Twilight Bazaar exchange</h3>' +
           '<p style="font-weight:700;margin:0 0 12px;line-height:1.55;opacity:0.95;">' +
           'Bazaar exchange runs — Half a Sandwich (Chroma), Rainbow Astronaut (Mystical), Hamsta Claus, Elf Sweater Snowman, Teal Platypus, and more.</p>' +
-          '<p style="font-size:12px;font-weight:700;opacity:0.85;">See the clip posted with this leak update for the full exchange sequence.</p>' +
+          '<p style="font-size:12px;font-weight:700;opacity:0.85;">Clip covers exchange sequence (sandwich, rainbow astronaut, holiday mysticals, teal platypus).</p>' +
         '</div>' +
       '</div>';
 
@@ -240,6 +250,7 @@
     fixCountdowns();
     injectThemesSettings();
     fixSidebarSettings();
+    loadFishImg();
     ensureLeaksView();
     ensureLeaksNav();
     patchSwitchViewForLeaks();
