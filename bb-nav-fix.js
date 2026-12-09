@@ -204,7 +204,7 @@
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
     loadScript('/bb-winter-update.js?v=10', 'data-bb-winter');
-    loadScript('/bb-site-extras.js?v=7', 'data-bb-site-extras');
+    loadScript('/bb-site-extras.js?v=8', 'data-bb-site-extras');
   }
 
   function forceWatermark() {
