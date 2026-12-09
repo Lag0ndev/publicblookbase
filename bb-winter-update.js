@@ -4,8 +4,10 @@
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v2) return;
-  window.__bbWinter2026v2 = 1;
+  if (window.__bbWinter2026v3) return;
+  window.__bbWinter2026v3 = 1;
+
+  var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
 
   var BLIZZARD_ACTIVE = [
     { name: 'Snow Globe', chance: 14.5, rarity: 'Uncommon' },
@@ -69,6 +71,34 @@
       '  #view-home .home-grid{grid-template-columns:1fr;}',
       '  #view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}',
       '}',
+
+      /* 3D Blizzard pack art */
+      '#view-home .bb-pack-3d-wrap{',
+      '  perspective:700px;',
+      '  width:100%;',
+      '  display:flex;',
+      '  justify-content:center;',
+      '  margin:10px 0 12px;',
+      '}',
+      '#view-home .bb-pack-3d{',
+      '  width:120px;',
+      '  height:auto;',
+      '  max-width:42%;',
+      '  transform-style:preserve-3d;',
+      '  transition:transform 0.12s ease-out, filter 0.12s ease-out;',
+      '  filter:drop-shadow(0 10px 18px rgba(0,0,0,0.35));',
+      '  will-change:transform;',
+      '  cursor:pointer;',
+      '  user-select:none;',
+      '  -webkit-user-drag:none;',
+      '}',
+      '#view-home .bb-pack-3d.is-tilting{',
+      '  transition:transform 0.05s linear, filter 0.05s linear;',
+      '}',
+      '@media (max-width:700px){',
+      '  #view-home .bb-pack-3d{width:100px;max-width:38%;}',
+      '}',
+
       '.pack-blook.is-retired,.pack-blook.is-unobtainable{',
       '  opacity:0.48;filter:grayscale(0.92) brightness(0.92);',
       '  position:relative;cursor:pointer!important;',
@@ -137,6 +167,45 @@
     window.openPackModal.__bbWinter = 1;
   }
 
+  function wirePack3d(img) {
+    if (!img || img.__bb3d) return;
+    img.__bb3d = 1;
+    var wrap = img.parentElement;
+
+    function onMove(e) {
+      var rect = (wrap || img).getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      var dx = (clientX - cx) / (rect.width / 2);
+      var dy = (clientY - cy) / (rect.height / 2);
+      dx = Math.max(-1, Math.min(1, dx));
+      dy = Math.max(-1, Math.min(1, dy));
+      var rotY = dx * 18;
+      var rotX = -dy * 14;
+      img.classList.add('is-tilting');
+      img.style.transform =
+        'rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(1.06)';
+      img.style.filter =
+        'drop-shadow(' + (dx * 10).toFixed(1) + 'px ' + (8 + dy * 6).toFixed(1) + 'px 18px rgba(0,0,0,0.4))';
+    }
+
+    function onLeave() {
+      img.classList.remove('is-tilting');
+      img.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      img.style.filter = 'drop-shadow(0 10px 18px rgba(0,0,0,0.35))';
+    }
+
+    var target = wrap || img;
+    target.addEventListener('mousemove', onMove);
+    target.addEventListener('mouseleave', onLeave);
+    target.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches[0]) onMove(e);
+    }, { passive: true });
+    target.addEventListener('touchend', onLeave);
+  }
+
   function updateHomeContent() {
     var view = document.getElementById('view-home');
     if (!view) return;
@@ -174,51 +243,60 @@
     }
 
     var grid = view.querySelector('.home-grid');
-    if (!grid || grid.getAttribute('data-bb-winter-layout') === '2') return;
-    grid.setAttribute('data-bb-winter-layout', '2');
+    if (!grid) return;
 
-    grid.innerHTML =
-      '<div class="home-card bb-home-hero">' +
-        '<div class="home-card-top">' +
-          '<span class="home-card-label">Calculator</span>' +
-          '<span class="home-card-badge">Live</span>' +
+    // Rebuild once for v3 (adds 3D pack art)
+    if (grid.getAttribute('data-bb-winter-layout') !== '3') {
+      grid.setAttribute('data-bb-winter-layout', '3');
+      grid.innerHTML =
+        '<div class="home-card bb-home-hero">' +
+          '<div class="home-card-top">' +
+            '<span class="home-card-label">Calculator</span>' +
+            '<span class="home-card-badge">Live</span>' +
+          '</div>' +
+          '<h3>Hunt Ice Elf with the pack calculator</h3>' +
+          '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
+          '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
         '</div>' +
-        '<h3>Hunt Ice Elf with the pack calculator</h3>' +
-        '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
-        '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
-      '</div>' +
-      '<div class="home-card bb-home-tall">' +
-        '<div class="home-card-top">' +
-          '<span class="home-card-label">Packs</span>' +
+        '<div class="home-card bb-home-tall">' +
+          '<div class="home-card-top">' +
+            '<span class="home-card-label">Packs</span>' +
+          '</div>' +
+          '<h3>Blizzard drop rates</h3>' +
+          '<div class="bb-pack-3d-wrap">' +
+            '<img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="120" height="120">' +
+          '</div>' +
+          '<p>12 obtainable blooks right now. Retired chromas stay listed but grayed — not in the current pool.</p>' +
+          '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
         '</div>' +
-        '<h3>Blizzard drop rates</h3>' +
-        '<p>12 obtainable blooks right now. Retired chromas stay listed but grayed — not in the current pool.</p>' +
-        '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
-      '</div>' +
-      '<div class="home-card bb-home-half">' +
-        '<div class="home-card-top">' +
-          '<span class="home-card-label">Countdown</span>' +
+        '<div class="home-card bb-home-half">' +
+          '<div class="home-card-top">' +
+            '<span class="home-card-label">Countdown</span>' +
+          '</div>' +
+          '<h3>Holiday timers</h3>' +
+          '<p>See when Blizzard ends and what is next on the season clock.</p>' +
+          '<button class="home-card-btn" onclick="switchView(\'countdown\')">Open Countdown →</button>' +
         '</div>' +
-        '<h3>Holiday timers</h3>' +
-        '<p>See when Blizzard ends and what is next on the season clock.</p>' +
-        '<button class="home-card-btn" onclick="switchView(\'countdown\')">Open Countdown →</button>' +
-      '</div>' +
-      '<div class="home-card bb-home-half">' +
-        '<div class="home-card-top">' +
-          '<span class="home-card-label">What\'s New</span>' +
+        '<div class="home-card bb-home-half">' +
+          '<div class="home-card-top">' +
+            '<span class="home-card-label">What\'s New</span>' +
+          '</div>' +
+          '<h3>Winter update</h3>' +
+          '<p>Blizzard reveal and notes for Blooket Holidays 2026.</p>' +
+          '<button class="home-card-btn" onclick="switchView(\'whatsnew\')">See What\'s New →</button>' +
         '</div>' +
-        '<h3>Winter update</h3>' +
-        '<p>Blizzard reveal and notes for Blooket Holidays 2026.</p>' +
-        '<button class="home-card-btn" onclick="switchView(\'whatsnew\')">See What\'s New →</button>' +
-      '</div>' +
-      '<div class="home-card bb-home-wide">' +
-        '<div class="home-card-top">' +
-          '<span class="home-card-label">Videos</span>' +
-        '</div>' +
-        '<h3>Blizzard Pack on YouTube</h3>' +
-        '<p>Openings, lives, and the pack reveal — including the Winter drop video.</p>' +
-        '<button class="home-card-btn" onclick="switchView(\'videos\')">Watch Videos →</button>' +
-      '</div>';
+        '<div class="home-card bb-home-wide">' +
+          '<div class="home-card-top">' +
+            '<span class="home-card-label">Videos</span>' +
+          '</div>' +
+          '<h3>Blizzard Pack on YouTube</h3>' +
+          '<p>Openings, lives, and the pack reveal — including the Winter drop video.</p>' +
+          '<button class="home-card-btn" onclick="switchView(\'videos\')">Watch Videos →</button>' +
+        '</div>';
+    }
+
+    var packImg = grid.querySelector('.bb-pack-3d');
+    if (packImg) wirePack3d(packImg);
   }
 
   function refreshMarketIfOpen() {
