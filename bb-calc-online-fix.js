@@ -1,7 +1,7 @@
 /**
  * Blookbase fixes v3:
  * - Online presence (MQTT failover)
- * - Calculator: lock Autumn/Blizzard, better results (rate %, tokens, avg)
+ * - Calculator: Autumn & Blizzard unlocked (Blizzard live Dec 2026)
  * - /calculator route
  * - Remove Leaks nav/page
  * - Sidebar-safe online count + Lag0n watermark
@@ -12,10 +12,8 @@
   if (window.__bbFixV3) return;
   window.__bbFixV3 = 1;
 
-  var LOCKED_PACKS = {
-    Autumn: 'Not out yet — Autumn Pack is not currently in the Market.',
-    Blizzard: 'Not out yet — Blizzard Pack is not currently in the Market.'
-  };
+  // Empty — Autumn and Blizzard are available for the calculator
+  var LOCKED_PACKS = {};
 
   /* ========== CSS: overlays + locked packs + calc ========== */
   function injectStyles() {
@@ -479,163 +477,35 @@
       '<div class="calc-summary">' +
       '<div class="calc-stat"><b>' + packsOpened.toLocaleString() + '</b><span>Packs opened</span></div>' +
       '<div class="calc-stat"><b>' + coinsLabel + '</b><span>Tokens spent</span></div>' +
-      (resell
-        ? '<div class="calc-stat"><b>' + tokensFromSales.toLocaleString() + '</b><span>From selling</span></div>'
-        : '') +
+      (resell ? '<div class="calc-stat"><b>' + tokensFromSales.toLocaleString() + '</b><span>From resell</span></div>' : '') +
       '<div class="calc-stat"><b>' + tokens.toLocaleString() + '</b><span>Tokens left</span></div>' +
       '</div>';
 
-    // Table: Blook | Drop % | Avg you get | This run
-    var tableRows = rows
-      .map(function (r) {
-        var img = typeof getBlookImg === 'function' ? getBlookImg(r.b.name) : '';
-        return (
-          '<tr>' +
-          '<td><div class="blook-cell"><img src="' +
-          img +
-          '" alt=""><span>' +
-          r.b.name +
-          '</span></div></td>' +
-          '<td class="num">' +
-          r.pct +
-          '%</td>' +
-          '<td class="num">' +
-          fmtExp(r.exp) +
-          '</td>' +
-          '<td class="num">' +
-          r.got.toLocaleString() +
-          '</td>' +
-          '</tr>'
-        );
-      })
-      .join('');
+    var tableRows = rows.map(function (r) {
+      var img = (r.b.url || r.b.img || '').replace(/"/g, '');
+      return '<tr><td class="blook-cell"><img src="' + img + '" alt="" onerror="this.style.display=\'none\'">' +
+        (r.b.name || '') + '</td><td class="num">' + r.pct + '%</td><td class="num">' + fmtExp(r.exp) + '</td><td class="num">' + r.got + '</td></tr>';
+    }).join('');
 
-    var tableHtml =
-      '<div class="calc-section-label">With ' +
-      coinsLabel +
-      ' tokens spent — drop % & average you get</div>' +
-      '<div class="calc-avg-table-wrap"><table class="calc-avg-table">' +
-      '<thead><tr>' +
-      '<th>Blook</th>' +
-      '<th class="num">Drop %</th>' +
-      '<th class="num">Avg you get</th>' +
-      '<th class="num">This run</th>' +
-      '</tr></thead><tbody>' +
-      tableRows +
-      '</tbody></table></div>';
-
-    var note =
-      '<p class="calc-note">' +
-      (resell
-        ? 'Resell on: duplicates sold (keep 1), tokens reused. <b>Avg you get</b> = packs opened × drop %. <b>This run</b> is one random simulation.'
-        : 'With <b>' +
-          coinsLabel +
-          ' tokens</b> you open <b>' +
-          packsOpened.toLocaleString() +
-          '</b> packs at ' +
-          price +
-          ' each. <b>Avg you get</b> = packs × drop %. <b>This run</b> is one random simulation.') +
-      '</p>';
-
-    out.innerHTML = summaryHtml + tableHtml + note;
-    try {
-      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } catch (e) {}
+    out.innerHTML = summaryHtml +
+      '<div class="calc-section-label">Expected & rolled</div>' +
+      '<div class="calc-avg-table-wrap"><table class="calc-avg-table"><thead><tr><th>Blook</th><th>Rate</th><th>Expected</th><th>Got</th></tr></thead><tbody>' +
+      tableRows + '</tbody></table></div>' +
+      '<p class="calc-note">Rates are approximate. Resell mode sells duplicates and reopens until tokens run out.</p>';
   };
 
-  /* ========== LIVE VIDEOS = BLOOKET ONLY ========== */
-  function fixLiveVideos() {
-    // Fix YouTube live search CTA so it doesn't show unrelated / brainrot streams
-    document.querySelectorAll('a[href*="youtube.com/results"]').forEach(function (a) {
-      var href = a.getAttribute('href') || '';
-      if (/search_query=Blooket/i.test(href) || /sp=EgJAAQ/i.test(href)) {
-        a.setAttribute(
-          'href',
-          'https://www.youtube.com/results?search_query=Blooket+live+games&sp=EgJAAQ%253D%253D'
-        );
-      }
-    });
-
-    // Patch isLiveVideo / renderVideos to require Blooket in title or known channels
-    if (typeof window.renderVideos !== 'function') return;
-    if (window.renderVideos.__bbLiveFix) return;
-
-    var BLOOKET_LIVE_OK = /blooket|unblooked|waymore|lag0n|fastyjay|blooket\s*ace|purple\s*panda|neonate|monkey\s*master/i;
-
-    var orig = window.renderVideos;
-    window.renderVideos = function () {
-      // Temporarily filter videoData for live tab
-      if (typeof currentVideoFilter === 'string' && currentVideoFilter === 'live' && Array.isArray(videoData)) {
-        var backup = videoData.slice();
-        videoData = videoData.filter(function (v) {
-          var t = String(v.title || '');
-          var c = String(v.channel || '');
-          var isLive =
-            v.cat === 'live' ||
-            v.isLive === true ||
-            v.views === 'LIVE' ||
-            /\bLIVE\b/i.test(t) ||
-            /\b(hosting\s+blooket|games\s+live)\b/i.test(t);
-          if (!isLive) return true; // non-live kept for other filters inside orig
-          return BLOOKET_LIVE_OK.test(t + ' ' + c);
-        });
-        try {
-          return orig.apply(this, arguments);
-        } finally {
-          videoData = backup;
-        }
-      }
-      return orig.apply(this, arguments);
-    };
-    window.renderVideos.__bbLiveFix = 1;
-
-    // Update CTA text if present
-    document.querySelectorAll('#videos-grid a, .video-live-cta, .videos-live-banner').forEach(function (el) {
-      if (/brainrot/i.test(el.textContent || '')) {
-        el.textContent = (el.textContent || '').replace(/brainrot/gi, 'Blooket');
-      }
-    });
-  }
-
-  /* ========== UPDATES PAGE TOUCH ========== */
-  function enhanceUpdatesHint() {
-    // Soft banner if updates view exists
-    var view = document.getElementById('view-updates');
-    if (!view || view.querySelector('.bb-updates-note')) return;
-    var note = document.createElement('p');
-    note.className = 'bb-updates-note';
-    note.style.cssText =
-      'text-align:center;font-weight:800;opacity:0.9;margin:0 0 14px;color:#fff;';
-    note.textContent =
-      'Official Blooket product updates · Newest first · Fan-made tracker (not affiliated with Blooket)';
-    var title = view.querySelector('.header-title');
-    if (title && title.nextSibling) title.parentNode.insertBefore(note, title.nextSibling);
-    else if (title) title.after(note);
-  }
-
-  /* ========== BOOT ========== */
   function boot() {
     injectStyles();
+    fixOnlineCounter();
     removeLeaks();
     fixCalculatorRoute();
     patchSelectCalcPack();
     markLockedPackCards();
-    fixLiveVideos();
-    enhanceUpdatesHint();
-    fixOnlineCounter();
+    // Re-mark after DOM updates
+    setTimeout(markLockedPackCards, 800);
+    setTimeout(markLockedPackCards, 2000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  setTimeout(boot, 400);
-  setTimeout(function () {
-    markLockedPackCards();
-    fixLiveVideos();
-    removeLeaks();
-  }, 1500);
-
-  // Re-mark locked cards when opening calculator
-  document.addEventListener('click', function () {
-    setTimeout(markLockedPackCards, 200);
-  });
 })();
