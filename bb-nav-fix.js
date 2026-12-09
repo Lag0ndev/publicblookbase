@@ -120,7 +120,6 @@
         var vl = document.getElementById('view-leaks');
         if (vl) vl.style.display = 'none';
 
-        // Always skipUrl into original so it does not push /packsim etc paths that 404 on Vercel
         var result = orig.call(this, view, true);
         if (!skipUrl) pushViewUrl(view);
         setActiveSidebar(view);
@@ -204,7 +203,7 @@
     loadScript('/bb-calc-online-fix.js?v=blizzard2026', 'data-bb-calc-online');
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
-    loadScript('/bb-winter-update.js?v=7', 'data-bb-winter');
+    loadScript('/bb-winter-update.js?v=8', 'data-bb-winter');
     loadScript('/bb-site-extras.js?v=7', 'data-bb-site-extras');
   }
 
