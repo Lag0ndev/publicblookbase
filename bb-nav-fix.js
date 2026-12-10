@@ -1,8 +1,8 @@
-/* Blookbase nav V19 — query-based SPA routes (no path 404 / no refresh loops) */
+/* Blookbase nav V20 — query-based SPA routes + Games */
 (function () {
   'use strict';
-  if (window.__bbNavFixV19) return;
-  window.__bbNavFixV19 = 1;
+  if (window.__bbNavFixV20) return;
+  window.__bbNavFixV20 = 1;
 
   var ALIAS = {
     download: 'home',
@@ -89,6 +89,26 @@
     }
   }
 
+  function showGamesOnly() {
+    try {
+      if (typeof window.__bbEnsureGamesView === 'function') window.__bbEnsureGamesView();
+      document.querySelectorAll('.main-content').forEach(function (el) {
+        el.style.display = 'none';
+      });
+      var v = document.getElementById('view-games');
+      if (v) {
+        v.style.display = 'flex';
+        v.style.flexDirection = 'column';
+        v.style.alignItems = 'center';
+      }
+      setActiveSidebar('games');
+      try { document.title = 'Blookbase | Games'; } catch (e) {}
+      forceCloseSidebar();
+    } catch (err) {
+      console.warn('[bb-nav] showGamesOnly', err);
+    }
+  }
+
   function pushViewUrl(view) {
     try {
       if (location.protocol === 'file:') return;
@@ -117,8 +137,16 @@
           return;
         }
 
+        if (view === 'games') {
+          showGamesOnly();
+          if (!skipUrl) pushViewUrl('games');
+          return;
+        }
+
         var vl = document.getElementById('view-leaks');
         if (vl) vl.style.display = 'none';
+        var vg = document.getElementById('view-games');
+        if (vg) vg.style.display = 'none';
 
         var result = orig.call(this, view, true);
         if (!skipUrl) pushViewUrl(view);
@@ -147,6 +175,21 @@
     if (!navParent) return;
     var li = document.createElement('li');
     li.innerHTML = '<button type="button" class="sidebar-link" data-view="leaks" onclick="switchView(\'leaks\')"><span class="sidebar-listIcon"><i class="fas fa-user-secret"></i></span><span class="sidebar-text">Leaks</span></button>';
+    if (parentLi.nextSibling) navParent.insertBefore(li, parentLi.nextSibling);
+    else navParent.appendChild(li);
+  }
+
+  function ensureGamesNavEarly() {
+    if (document.querySelector('[data-view="games"]')) return;
+    var anchor = document.querySelector('[data-view="packsim"]') ||
+                 document.querySelector('[data-view="gamemodes"]') ||
+                 document.querySelector('[data-view="market"]');
+    if (!anchor) return;
+    var parentLi = anchor.closest('li') || anchor.parentElement;
+    var navParent = parentLi ? parentLi.parentElement : null;
+    if (!navParent) return;
+    var li = document.createElement('li');
+    li.innerHTML = '<button type="button" class="sidebar-link" data-view="games" onclick="switchView(\'games\')"><span class="sidebar-listIcon"><i class="fas fa-gamepad"></i></span><span class="sidebar-text">Games</span></button>';
     if (parentLi.nextSibling) navParent.insertBefore(li, parentLi.nextSibling);
     else navParent.appendChild(li);
   }
@@ -186,7 +229,7 @@
     if (document.getElementById('bb-sidebar-fix-css')) return;
     var st = document.createElement('style');
     st.id = 'bb-sidebar-fix-css';
-    st.textContent = '#sidebar-overlay.open{display:block!important;pointer-events:auto!important;opacity:1!important;z-index:700!important;}#sidebar-overlay:not(.open){pointer-events:none!important;}body:not(.sb-always) #sidebar:not(.open){transform:translateX(-100%)!important;}body:not(.sb-always):not(.sb-right):not(.sb-top):not(.sb-bottom) #sidebar.open{transform:translateX(0)!important;}@media(max-width:900px){body.sb-always #sidebar:not(.open){transform:translateX(-100%)!important;}body.sb-always #sidebar.open{transform:translateX(0)!important;}}.online-counter{position:fixed!important;z-index:80!important;right:14px!important;bottom:14px!important;}.watermark{position:fixed!important;z-index:40!important;right:12px!important;bottom:48px!important;white-space:nowrap!important;}#view-leaks{display:none;flex-direction:column;align-items:center;width:100%;}';
+    st.textContent = '#sidebar-overlay.open{display:block!important;pointer-events:auto!important;opacity:1!important;z-index:700!important;}#sidebar-overlay:not(.open){pointer-events:none!important;}body:not(.sb-always) #sidebar:not(.open){transform:translateX(-100%)!important;}body:not(.sb-always):not(.sb-right):not(.sb-top):not(.sb-bottom) #sidebar.open{transform:translateX(0)!important;}@media(max-width:900px){body.sb-always #sidebar:not(.open){transform:translateX(-100%)!important;}body.sb-always #sidebar.open{transform:translateX(0)!important;}}.online-counter{position:fixed!important;z-index:80!important;right:14px!important;bottom:14px!important;}.watermark{position:fixed!important;z-index:40!important;right:12px!important;bottom:48px!important;white-space:nowrap!important;}#view-leaks{display:none;flex-direction:column;align-items:center;width:100%;}#view-games{display:none;flex-direction:column;align-items:center;width:100%;}';
     document.head.appendChild(st);
   }
 
@@ -204,7 +247,7 @@
     loadScript('/bb-watermark-fix.js?v=1', 'data-bb-wm-fix');
     loadScript('/bb-blizzard-whatsnew.js?v=4', 'data-bb-blizzard-wn');
     loadScript('/bb-winter-update.js?v=11', 'data-bb-winter');
-    loadScript('/bb-site-extras.js?v=8', 'data-bb-site-extras');
+    loadScript('/bb-site-extras.js?v=9', 'data-bb-site-extras');
   }
 
   function forceWatermark() {
@@ -263,6 +306,7 @@
     wirePopState();
     removeExtraNav();
     ensureLeaksNavEarly();
+    ensureGamesNavEarly();
     loadFixes();
     forceWatermark();
     applyRouteFromLocation();
@@ -274,6 +318,7 @@
   setTimeout(function () {
     ensureSwitchView();
     ensureLeaksNavEarly();
+    ensureGamesNavEarly();
     forceWatermark();
   }, 900);
 })();
