@@ -1,11 +1,11 @@
 /**
- * Winter 2026 v9 — home + packs + title anim + About team
+ * Winter 2026 v10 — home cards with 3D tilt art + packs + About team
  * Does NOT restyle sidebar or global chrome. Keeps winter BG/theme.
  */
 (function () {
   'use strict';
-  if (window.__bbWinter2026v9) return;
-  window.__bbWinter2026v9 = 1;
+  if (window.__bbWinter2026v10) return;
+  window.__bbWinter2026v10 = 1;
 
   var BLIZZARD_PACK_IMG = 'https://ac.blooket.com/blookassets/packs/blizzard.png';
   var GLOW = 'drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35))';
@@ -104,10 +104,17 @@
       '#view-home .home-card.bb-home-wide{grid-column:1 / -1;}',
       '#view-home .home-card.bb-home-half{min-height:140px;}',
       '@media (max-width:700px){#view-home .home-grid{grid-template-columns:1fr;}#view-home .home-card.bb-home-tall{grid-row:auto;min-height:0;}}',
-      '#view-home .bb-home-tall .bb-pack-3d-wrap{perspective:900px;width:100%;flex:1 1 auto;display:flex;align-items:center;justify-content:center;margin:8px 0 10px;min-height:160px;}',
-      '#view-home .bb-pack-3d{width:min(200px,78%);height:auto;max-width:200px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
-      '#view-home .bb-pack-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
+      '#view-home .bb-tilt-wrap{perspective:900px;width:100%;display:flex;align-items:center;justify-content:center;margin:10px 0 8px;min-height:110px;}',
+      '#view-home .bb-home-tall .bb-tilt-wrap{flex:1 1 auto;min-height:160px;margin:8px 0 10px;}',
+      '#view-home .bb-home-hero .bb-tilt-wrap{min-height:120px;}',
+      '#view-home .bb-home-half .bb-tilt-wrap{min-height:96px;}',
+      '#view-home .bb-home-wide .bb-tilt-wrap{min-height:110px;}',
+      '#view-home .bb-tilt-3d{width:min(150px,70%);height:auto;max-width:150px;transform-style:preserve-3d;transition:transform 0.12s ease-out,filter 0.12s ease-out;filter:drop-shadow(0 0 14px rgba(140,210,255,0.75)) drop-shadow(0 0 28px rgba(80,170,255,0.45)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));will-change:transform;cursor:pointer;user-select:none;-webkit-user-drag:none;}',
+      '#view-home .bb-home-tall .bb-tilt-3d{width:min(200px,78%);max-width:200px;}',
+      '#view-home .bb-home-half .bb-tilt-3d{width:min(110px,55%);max-width:110px;}',
+      '#view-home .bb-tilt-3d.is-tilting{transition:transform 0.05s linear,filter 0.05s linear;}',
       '#view-home .bb-home-tall h3{margin-bottom:4px;}',
+      '@media (max-width:700px){#view-home .bb-tilt-3d{width:min(140px,60%);max-width:140px;}#view-home .bb-home-tall .bb-tilt-3d{width:min(160px,70%);max-width:160px;}#view-home .bb-home-tall .bb-tilt-wrap{min-height:130px;}}',
       '#view-about .about-team{margin-top:14px;}',
       '#view-about .about-team h3{font-family:"Titan One",sans-serif;font-weight:normal;font-size:20px;margin:0 0 10px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.15);}',
       '#view-about .about-member{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.18);}',
@@ -117,7 +124,6 @@
       '#view-about .about-name a{color:#fff;text-decoration:underline;text-underline-offset:2px;}',
       '#view-about .about-desc{font-size:14px;font-weight:700;line-height:1.45;margin:0;opacity:.95;}',
       '#view-home .bb-home-tall p{font-size:13px;line-height:1.4;margin:0 0 10px;}',
-      '@media (max-width:700px){#view-home .bb-pack-3d{width:min(160px,70%);max-width:160px;}#view-home .bb-home-tall .bb-pack-3d-wrap{min-height:130px;}}',
       '.pack-blook.is-retired,.pack-blook.is-unobtainable{opacity:0.48;filter:grayscale(0.92) brightness(0.92);position:relative;cursor:pointer!important;}',
       '.pack-blook.is-retired:hover,.pack-blook.is-unobtainable:hover{opacity:0.85;filter:grayscale(0.35) brightness(1);transform:scale(1.03);}',
       '.pack-blook.is-retired::after,.pack-blook.is-unobtainable::after{content:"Not available";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:0.3px;text-transform:uppercase;background:rgba(0,0,0,0.72);color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;}'
@@ -305,44 +311,51 @@
     var grid = view.querySelector('.home-grid');
     if (!grid) return;
 
-    if (grid.getAttribute('data-bb-winter-layout') !== '7') {
-      grid.setAttribute('data-bb-winter-layout', '7');
+    if (grid.getAttribute('data-bb-winter-layout') !== '8') {
+      grid.setAttribute('data-bb-winter-layout', '8');
+      var imgIce = 'https://ac.blooket.com/marketassets/blooks/iceelf.svg';
+      var imgSanta = 'https://ac.blooket.com/marketassets/blooks/santaclaus.svg';
+      var imgGlobe = 'https://ac.blooket.com/marketassets/blooks/snowglobe.svg';
+      var imgGift = 'https://ac.blooket.com/marketassets/blooks/holidaygift.svg';
       grid.innerHTML =
         '<div class="home-card bb-home-hero">' +
           '<div class="home-card-top"><span class="home-card-label">Calculator</span><span class="home-card-badge">Live</span></div>' +
           '<h3>Hunt Ice Elf with the pack calculator</h3>' +
+          '<div class="bb-tilt-wrap"><img class="bb-tilt-3d" src="' + imgIce + '" alt="Ice Elf" draggable="false"></div>' +
           '<p>Blizzard Pack is unlocked — enter tokens, toggle resell loops, and see expected pulls for Santa Claus (1%) and Ice Elf (0.05%). Autumn is unlocked too.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'packsim\')">Open Calculator →</button>' +
         '</div>' +
         '<div class="home-card bb-home-tall">' +
           '<div class="home-card-top"><span class="home-card-label">Packs</span></div>' +
           '<h3>Blizzard drop rates</h3>' +
-          '<div class="bb-pack-3d-wrap"><img class="bb-pack-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false" width="200" height="200"></div>' +
+          '<div class="bb-tilt-wrap"><img class="bb-tilt-3d" src="' + BLIZZARD_PACK_IMG + '" alt="Blizzard Pack" draggable="false"></div>' +
           '<p>12 obtainable blooks right now. Past chromas stay listed but grayed — not in the current pool.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'market\')">Browse Packs →</button>' +
         '</div>' +
         '<div class="home-card bb-home-half">' +
           '<div class="home-card-top"><span class="home-card-label">Countdown</span></div>' +
           '<h3>Holiday timers</h3>' +
+          '<div class="bb-tilt-wrap"><img class="bb-tilt-3d" src="' + imgGlobe + '" alt="Snow Globe" draggable="false"></div>' +
           '<p>See when Blizzard ends and what is next on the season clock.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'countdown\')">Open Countdown →</button>' +
         '</div>' +
         '<div class="home-card bb-home-half">' +
           '<div class="home-card-top"><span class="home-card-label">What\'s New</span></div>' +
           '<h3>Winter update</h3>' +
+          '<div class="bb-tilt-wrap"><img class="bb-tilt-3d" src="' + imgSanta + '" alt="Santa Claus" draggable="false"></div>' +
           '<p>Blizzard reveal and notes for Blooket Holidays 2026.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'whatsnew\')">See What\'s New →</button>' +
         '</div>' +
         '<div class="home-card bb-home-wide">' +
           '<div class="home-card-top"><span class="home-card-label">Videos</span></div>' +
           '<h3>Blizzard Pack on YouTube</h3>' +
+          '<div class="bb-tilt-wrap"><img class="bb-tilt-3d" src="' + imgGift + '" alt="Holiday Gift" draggable="false"></div>' +
           '<p>Openings, lives, and the pack reveal — including the Winter drop video.</p>' +
           '<button class="home-card-btn" onclick="switchView(\'videos\')">Watch Videos →</button>' +
         '</div>';
     }
 
-    var packImg = grid.querySelector('.bb-pack-3d');
-    if (packImg) wirePack3d(packImg);
+    grid.querySelectorAll('.bb-tilt-3d').forEach(function (img) { wirePack3d(img); });
   }
 
   function updateAboutCredits() {
