@@ -1,11 +1,11 @@
 /**
- * Site extras v8: themes + snow + Leaks + performance + Shorts
+ * Site extras v9: themes + snow + Leaks + performance + Shorts + Games shell
  * (routing owned by bb-nav-fix)
  */
 (function () {
   'use strict';
-  if (window.__bbSiteExtrasV8) return;
-  window.__bbSiteExtrasV8 = 1;
+  if (window.__bbSiteExtrasV9) return;
+  window.__bbSiteExtrasV9 = 1;
 
   var FISH_IMG = '/assets/fish-tank.jpg';
   var BAZAAR_VID = '/assets/twilight-bazaar.mp4';
@@ -71,7 +71,9 @@
       '@media (prefers-reduced-motion:reduce){.bb-snowflake{display:none!important}}',
       '#view-leaks{width:100%;}',
       '#view-leaks .leaks-wrap{max-width:820px;width:100%;padding:12px 16px 40px;box-sizing:border-box;}',
-      '#view-leaks .leaks-section{background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;}'
+      '#view-leaks .leaks-section{background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;}',
+      '#view-games{width:100%;}',
+      '#view-games .games-wrap{max-width:960px;width:100%;}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -427,6 +429,64 @@
     }
   }
 
+  function ensureGamesNav() {
+    if (document.querySelector('[data-view="games"]')) return;
+    var anchor = document.querySelector('[data-view="packsim"]') ||
+                 document.querySelector('[data-view="gamemodes"]') ||
+                 document.querySelector('[data-view="market"]');
+    if (!anchor) return;
+    var parentLi = anchor.closest('li') || anchor.parentElement;
+    var navParent = parentLi ? parentLi.parentElement : null;
+    if (!navParent) return;
+    var li = document.createElement('li');
+    li.innerHTML = '<button type="button" class="sidebar-link" data-view="games" onclick="switchView(\'games\')"><span class="sidebar-listIcon"><i class="fas fa-gamepad"></i></span><span class="sidebar-text">Games</span></button>';
+    if (parentLi.nextSibling) navParent.insertBefore(li, parentLi.nextSibling);
+    else navParent.appendChild(li);
+  }
+
+  function gameCard(emoji, title, desc) {
+    return (
+      '<div class="home-card" style="min-height:160px;display:flex;flex-direction:column;">' +
+        '<div class="home-card-top"><span class="home-card-label">Game</span><span class="home-card-badge">Soon</span></div>' +
+        '<h3 style="margin:0 0 6px;font-size:20px;">' + emoji + ' ' + title + '</h3>' +
+        '<p style="margin:0;flex:1;font-size:14px;line-height:1.45;opacity:.95;">' + desc + '</p>' +
+        '<button class="home-card-btn" type="button" disabled style="opacity:.55;cursor:not-allowed;margin-top:12px;">Coming soon</button>' +
+      '</div>'
+    );
+  }
+
+  function ensureGamesView() {
+    var view = document.getElementById('view-games');
+    if (view && view.getAttribute('data-bb-games') === '1') return view;
+    if (view) view.remove();
+    var anchor = document.getElementById('view-settings') || document.getElementById('view-about') || document.querySelector('.main-content');
+    if (!anchor || !anchor.parentNode) return null;
+    view = document.createElement('div');
+    view.className = 'main-content';
+    view.id = 'view-games';
+    view.setAttribute('data-bb-games', '1');
+    view.style.display = 'none';
+    view.style.flexDirection = 'column';
+    view.style.alignItems = 'center';
+    view.innerHTML =
+      '<h1 class="header-title">Games</h1>' +
+      '<div class="games-wrap" style="max-width:960px;width:100%;padding:12px 16px 40px;box-sizing:border-box;">' +
+        '<p style="font-weight:800;opacity:.95;line-height:1.5;margin:0 0 16px;text-align:center;">Mini-games are coming soon. Pick a card later — nothing playable yet.</p>' +
+        '<div class="games-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;">' +
+          gameCard('📦', 'Pack Opener', 'Open packs with real drop rates. Track luck and rare pulls.') +
+          gameCard('❄️', 'Ice Elf Hunt', 'How many opens until the 0.05% Chroma? Classic chase mode.') +
+          gameCard('🧠', 'Blook Match', 'Memory pairs with Blook art. Fast clears, higher scores.') +
+          gameCard('🔍', 'Name That Blook', 'Guess from a silhouette or zoomed crop. Streaks count.') +
+          gameCard('📊', 'Odds Quiz', 'Rarity and expected-value questions. Beat your best score.') +
+          gameCard('🎯', 'Rarity Sort', 'Sort blooks into the right rarity bins before time runs out.') +
+        '</div>' +
+      '</div>';
+    anchor.parentNode.insertBefore(view, anchor);
+    return view;
+  }
+
+  window.__bbEnsureGamesView = ensureGamesView;
+
   function boot() {
     injectBtThemes();
     forceWinterDefault();
@@ -439,6 +499,8 @@
     injectPerformanceSettings();
     ensureLeaksView();
     ensureLeaksNav();
+    ensureGamesView();
+    ensureGamesNav();
     injectShortsFilter();
     patchVideoEnrichForShorts();
     patchVideoFilters();
